@@ -37,6 +37,16 @@ Break the work into **tracer bullet** tickets.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
+**Every addition climbs the ponytail ladder before it enters a ticket.** An **addition** is anything a ticket tells the builder to bring in: a dependency, plugin, polyfill, helper, abstraction, config option, new file. Stop at the first rung that holds:
+
+1. The spec needs it now, not later.
+2. The codebase already has it.
+3. The stdlib does it.
+4. The platform or framework already in the stack does it natively (a config option of Vite / Next, a browser API).
+5. An already-installed dependency does it.
+
+An addition that falls through all five goes in as written. One a rung covers goes in as that rung's answer, unless the source (the spec, the user, a repo being copied) names the addition explicitly: then it goes to the quiz with the rung that covers it, and the user decides. The builder's own ponytail cannot catch these later: a ticket outranks it.
+
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
 ### 4. Quiz the user
@@ -46,12 +56,14 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
+- **Covered additions**: each addition the source named that a rung covers, with that rung (`<addition>` — rung 4: `<native option>` covers it). Omit when there are none.
 
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
+- For each covered addition: keep it or take the rung's answer?
 
 Iterate until the user approves the breakdown.
 
@@ -66,7 +78,7 @@ Work the **frontier**: any ticket whose blockers are all done, minus anything al
 
 **On the local-files tracker, also write `.egghead/.wayfinder/<feature-slug>/issues/HOW-TO-WORK.md`** next to the tickets: how to enter the loop (the command to type, path relative to the workspace root, never absolute: `/implement .egghead/.wayfinder/<feature-slug>/issues/HOW-TO-WORK.md`), the frontier rule, the claim rule, the three gates, one ticket per session, and an ASCII board of the tickets with their blocking edges. It is the first file any session opens; the tickets are the detail behind it.
 
-Give it a **`## Answers already given`** section, empty to start. Every answer the user hands a session mid-loop goes there — which environment to test against, whether an e2e spec may create real data, a direction already ruled out. A loop that asks the same question every ticket is no better than doing the work by hand, and no session can remember across the others.
+Give it a **`## Answers already given`** section. It starts with one line per covered addition the user kept in the quiz, so the builder and the review read it as decided rather than raising it again. Every answer the user hands a session mid-loop goes there too — which environment to test against, whether an e2e spec may create real data, a direction already ruled out. A loop that asks the same question every ticket is no better than doing the work by hand, and no session can remember across the others.
 
 ### 6. Close the loop
 
