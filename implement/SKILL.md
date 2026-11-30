@@ -37,6 +37,11 @@ Everything below applies **inside this loop only**. It says nothing about how to
 
 When the frontier is empty, don't take more work: write the **`## Build status`** section at the end of `HOW-TO-WORK.md` and stop.
 
+`## Build status` opens with two outcome numbers the user reads when the work closes:
+
+- **Planning time** — **Planning started** → **Planning ended**, from the map these tickets came from (`../map.md` beside `issues/`) or from the `/small-feature` ticket. Either line missing → `not recorded`.
+- **Course changes after the build** — the count of `round N: first อ่าน:` and `round N: first ลอง:` lines in every ticket's `Rounds`: `grep -hE 'round [0-9]+: first (อ่าน|ลอง):' <issues dir>/*.md | wc -l`. Write its limit beside it: it counts the times the user found a problem, not the effort spent reading.
+
 ### Name the session
 
 The session that claims a ticket names itself `<slug>-issue-<NN>` (`<slug>` = the feature dir, `<NN>` = the ticket's number prefix), so parallel sessions can be told apart. Only the claiming session, never a subagent.
