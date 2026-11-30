@@ -39,6 +39,14 @@ Break the work into **tracer bullet** tickets.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
+**Give each ticket with high expected pain a Shape.** **Expected pain** is the chance a decision changes after the build, times the cost of changing it then. A **Shape** is the shape of the code before any of it exists: the decisions the builder would otherwise make silently and the review would catch at the most expensive moment to change them. Draw it from the code as it stands, light enough for the user to argue with in the quiz:
+
+- **Call stack** of the path the ticket adds or changes, in diff syntax (`+` added, `-` removed, unchanged lines for context).
+- **File tree** diff: each new or modified file with one line of responsibility.
+- **Types and signatures** of each new function, contract or data type on that path: name, parameters, return.
+
+A Shape is complete when every new file, function and type the path needs appears in it. Pain runs high on a schema or migration, an API contract another repo consumes, auth or personal data, a new module later tickets build on. It runs low on a copy tweak, a one-off script, a bug with an obvious repro, one batch of a wide refactor: those tickets go without a Shape. A Shape's new files and helpers are additions and climb the ladder below.
+
 **Every addition climbs the ponytail ladder before it enters a ticket.** An **addition** is anything a ticket tells the builder to bring in: a dependency, plugin, polyfill, helper, abstraction, config option, new file. Stop at the first rung that holds:
 
 1. The spec needs it now, not later.
@@ -59,10 +67,12 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 - **Covered additions**: each addition the source named that a rung covers, with that rung (`<addition>` — rung 4: `<native option>` covers it). Omit when there are none.
+- **Shape**: in full, when the ticket has one.
 
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
+- For each Shape: is this how you would build it? Now is the cheapest moment to change it.
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
 - For each covered addition: keep it or take the rung's answer?
@@ -109,6 +119,10 @@ Do NOT close or modify any parent issue.
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2
 
+## Shape
+
+_(the Shape approved in the quiz; drop this section when the ticket has none. The builder follows it. A better shape found mid-build goes to the user before the code changes, and the approved change is written back here.)_
+
 ## Done when all three gates pass
 
 - [ ] **Gate 1 — runnable check green** (this repo's own bar: typecheck / lint / build / unit tests)
@@ -137,10 +151,14 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 - [ ] Criterion 1
 - [ ] Criterion 2
 
+## Shape
+
+The Shape approved in the quiz, when the ticket has one.
+
 ## Blocked by
 
 - A reference to each blocking ticket, or "None (can start immediately)".
 
 </issue-template>
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+In either form, file paths and signatures belong in the Shape, which records a decision the user approved. Everywhere else, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
