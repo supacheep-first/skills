@@ -70,11 +70,11 @@ Gate 3 drives a real browser, so the app has to be running. Do this before the g
 ### Stop and ask — these are not yours to decide
 
 - **Database shape**: a new file under `db/migration/`, a new `@Column` / `@SequenceGenerator`, anything that changes a legacy table. Report it, don't write it.
-- **A better path than the ticket's Shape.** Found mid-build, by you or a dev agent: ask before the code changes, then write the approved change back into the ticket's `## Shape`.
-- **Another repo's code.** The path you're about to edit lives outside the repo this ticket belongs to, and the ticket's Shape does not list it.
+- **A better path than the ticket's Shape.** Found mid-build, by you or a dev agent: ask before the code changes, then write the approved change back into the ticket's `## Shape`, its `เหตุที่เสี่ยง:` line included.
+- **Another repo's code.** The path you're about to edit lives outside the repo this ticket belongs to. A document the ticket or its Shape names is part of the ticket, whoever owns it: the user approved it there.
 - **Another team's documents.** You may fix the spec of the feature you are building (its own `api-spec.md` / `business-logic.md`) when a gate proves it wrong — that is how a discovery here reaches the people upstream. You may not touch documents another team owns.
 - **`git push`.** Committing is fine; publishing is the user's call. (This is a rule of this loop, not a rule about pushing in general.)
 - **The same review blocker twice.** Two rounds on one finding means the ticket is wrong, not the code. Stop.
 - **An e2e spec that has to create or modify real data.** Ask once, before writing it; **write the answer into `HOW-TO-WORK.md`** so later tickets read it instead of asking again.
 
-Whenever you stop for any of these: **clear your name from Assignee** and write one line in the ticket saying what blocked it, so it returns to the frontier carrying its reason.
+Whenever one of these ends the session before the user answers: **clear your name from Assignee** and write one line in the ticket saying what blocked it, so it returns to the frontier carrying its reason.

@@ -16,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
 
-If the reference is a wayfinder `map.md`, or a spec with one beside it, read the map and the spec its **Destination status** points at. The spec holds what to build; the map and its `tickets/` hold the order, the rejected paths and the traps. A map with no **Spec review** section has not been through `/review-spec`. When no part of the spec touches a risk category (step 3), propose skipping it, with a one-line reason; when any part does, ask whether to run it or skip it. Either way the user decides: wait for the answer.
+If the reference is a wayfinder `map.md`, or a spec with one beside it, read the map and the spec its **Destination status** points at. The spec holds what to build; the map and its `tickets/` hold the order, the rejected paths and the traps. A map with no **Spec review** section has not been through `/review-spec`; running it is the default. When no part of the spec touches a risk category (step 3), propose skipping it, with a one-line reason; when any part does, ask whether to run it or skip it. Either way the user decides: wait for the answer.
 
 ### 2. Explore the codebase (optional)
 
@@ -39,23 +39,21 @@ Break the work into **tracer bullet** tickets.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
-**Give a Shape to each ticket with high expected pain, and to each ticket that adds a screen.** **Expected pain** is the chance a decision changes after the build, times the cost of changing it then. A **Shape** is the shape of the code before any of it exists: the decisions the builder would otherwise make silently and the review would catch at the most expensive moment to change them.
+**Give a Shape to each ticket that touches a risk category or adds a screen.** A **Shape** is the shape of the code before any of it exists: the decisions the builder would otherwise make silently and the review would catch at the most expensive moment to change them. **Risk categories** are where **expected pain** runs high: the chance a decision changes after the build, times the cost of changing it then. This table is their one definition; other skills point here.
 
-**Risk categories** are where expected pain runs high. This table is their one definition; other skills point here.
-
-| Word | The ticket touches |
+| Word | Touches |
 |---|---|
 | `schema` | a schema or migration |
 | `contract` | a contract another repo consumes |
 | `auth` | a permission check, or a path personal data flows through |
 | `module` | a module later tickets build on, new or changed |
 
-A ticket with a Shape names its reasons on one line, words from the table plus `screen`, joined by ` · `: `เหตุที่เสี่ยง: contract · screen`. A ticket that adds a screen always gets a Shape and `screen` on that line, even when it touches no category; `screen` is not a risk category. A ticket that touches no category and adds no screen goes without a Shape and without the line: a copy tweak, a one-off script, a bug with an obvious repro, one batch of a wide refactor.
+Such a ticket names its reasons on a plain line, first under `## Shape`: `เหตุที่เสี่ยง:` then each word it touches, plus `screen` for a new screen, joined by ` · ` (`เหตุที่เสี่ยง: contract · screen`). `screen` is not a risk category: a new screen gets a Shape so it reuses the components already there. Every other ticket goes without a Shape and without the line: a copy tweak, a one-off script, a bug with an obvious repro, one batch of a wide refactor.
 
 Draw the Shape from the code as it stands, light enough for the user to argue with in the quiz:
 
-- **Call stack** of the path the ticket adds or changes, in diff syntax (`+` added, `-` removed, unchanged lines for context). A screen ticket draws a **component tree** instead, 5–10 lines: which existing components it reuses, and where each new piece sits.
-- **File tree** diff: each new or modified file with one line of responsibility, including every document and contract that describes the behaviour being changed (API contract, README, javadoc, the repo's `AGENTS.md`). A document in another repo listed here is part of the ticket: the builder edits it without stopping to ask.
+- **Call stack** of the path the ticket adds or changes, in diff syntax (`+` added, `-` removed, unchanged lines for context). The screen's part of the path is a **component tree** instead, 5–10 lines: which existing components it reuses, and where each new piece sits.
+- **File tree** diff: each new or modified file with one line of responsibility, including every document and contract that describes the behaviour being changed, found by grepping the old value (API contract, README, javadoc, the repo's `AGENTS.md`). A document in another repo listed here is part of the ticket: the builder edits it without stopping to ask.
 - **Types and signatures** of each new function, contract or data type on that path: name, parameters, return.
 
 A Shape is complete when every new file, function and type the path needs appears in it. A Shape's new files and helpers are additions and climb the ladder below.
@@ -134,9 +132,9 @@ Do NOT close or modify any parent issue.
 
 ## Shape
 
-เหตุที่เสี่ยง: <word> · <word>
+เหตุที่เสี่ยง: <the risk-table words it touches, and screen for a new screen>
 
-_(the Shape approved in the quiz; drop this section, line included, when the ticket has none. The builder follows it. A better shape found mid-build goes to the user before the code changes, and the approved change is written back here.)_
+_(the Shape approved in the quiz; drop this section when the ticket has none. The builder follows it. A better shape found mid-build goes to the user before the code changes, and the approved change is written back here.)_
 
 ## Done when all three gates pass
 
