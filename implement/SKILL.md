@@ -17,9 +17,11 @@ Commit your work to the current branch.
 
 When the work comes from a set of tickets (`/to-tickets`), they are a **build loop**, not a checklist. Open `HOW-TO-WORK.md` next to them first: it holds the board, the rules, and the answers earlier sessions already got from the user.
 
+The loop runs in one of two **modes**. A `**โหมด:** autopilot` line in `HOW-TO-WORK.md` means the user is away and nobody answers mid-loop; the file's own autopilot sections then run the loop. No such line means **normal mode**, with the user there to answer. Wherever a step below splits by mode, read the mode from the file with `grep -m1 '^\*\*โหมด:\*\*' HOW-TO-WORK.md`, never from memory.
+
 Everything below applies **inside this loop only**. It says nothing about how to work outside it.
 
-1. **Take one ticket from the frontier** — open, every blocker closed, unclaimed. If the user named one, use that.
+1. **Take one ticket from the frontier** — open, every blocker closed, unclaimed, and not waiting on the user (`**Status:** รอ first — …`, see the end of **Stop and ask**). A waiting ticket isn't closed, so every ticket it blocks waits too. If the user named one, use that.
 2. 🔴 **Decide who builds it — before you open a single source file.** A ticket from `/to-tickets` is defined work by construction (What to build · acceptance criteria · traps · a spec it points at), so the default is to **hand it to the specialist dev agents, one per repo, launched in parallel** — not to build it yourself. Check the project's own agent registry for who those are.
    Build it yourself only when the spec is still forming as you go; **if you choose that, write the reason into the ticket's `Rounds`** so the next session can see it was a decision, not a drift. Building it yourself, read **§ The ladder** of `~/.claude/skills/ponytail/SKILL.md` before the first line of code — the dev agents read it on their own; you don't. Read that section only; invoking `/ponytail` would govern the whole session, and its no-essays rule would gut the `Rounds` and the report.
    **This step is worthless after the fact.** Read source first and delegation always *feels* uneconomical — the context is already in your head. That feeling is an artifact of the order you opened files in, not evidence about the work.
@@ -40,12 +42,15 @@ Everything below applies **inside this loop only**. It says nothing about how to
      A `schema` ticket stops here even though **Database shape** (§ Stop and ask) stopped it before the migration: that stop showed a proposal, this one shows the SQL that will run.
    - **It is the map's first screen ticket** (defined in `to-tickets`): the lowest-numbered ticket whose `เหตุที่เสี่ยง:` line has `screen`. Leave the app running the way the project's `AGENTS.md` runs a screen with no backend, and give the user its URL and 2–3 things to try. No such section → ask the user how, and write the answer into `## Answers already given`.
    Once the user answers, shut down every server you started for the user: the e2e config starts its own and would attach to one left running. The user says ok → step 7. The user asks for changes → the ticket stays open: one line per change in `Rounds`, `round N: first อ่าน: <the change>` for what reading found and `round N: first ลอง: <the change>` for what trying found, `N` the next round number, exactly that form since `## Build status` counts it by grep; then fix, pass the three gates again, and stop here again.
+   In autopilot mode nobody is there to check, so start nothing for the user and don't wait: the ticket waits in `รอ first` (end of **Stop and ask**) with the reason `อ่าน diff: <its categories>`, `ลองใบแรก`, or both joined by ` · `. It stays open, so every ticket it blocks waits with it. The stop itself runs when the user comes back.
 7. Refresh the feature map and record anything that cost unreasonable time as a gotcha, then close the ticket.
-8. **One ticket per session.** Stop there and report; the next session takes the next frontier ticket. End the report with the command to start it, copied from `HOW-TO-WORK.md`, path relative to the workspace root (`/implement .egghead/…/HOW-TO-WORK.md`), never absolute.
+8. **One ticket per session** in normal mode. Stop there and report; the next session takes the next frontier ticket. End the report with the command to start it, copied from `HOW-TO-WORK.md`, path relative to the workspace root (`/implement .egghead/…/HOW-TO-WORK.md`), never absolute. In autopilot mode the session takes ticket after ticket, as the file's autopilot sections say.
 
-When the frontier is empty, don't take more work: write the **`## Build status`** section at the end of `HOW-TO-WORK.md` and stop.
+**A ticket waiting in `รอ first` comes back** when the user answers in a new session: `/implement <map dir>/issues/HOW-TO-WORK.md`, the ticket number, and the answer when the ticket waits on a question. Claim it, delete its row from `## รอ first`, and set **Status** back to `ready-for-agent`. For a check (`อ่าน diff` · `ลองใบแรก`), run step 6's stop now, as normal mode does: the user is here. For a question, write the answer into `## Answers already given` and go on from the step that stopped. After that ticket, carry on in the file's mode.
 
-`## Build status` opens with two outcome numbers the user reads when the work closes:
+When the frontier is empty, don't take more work. Every ticket closed → write the **`## Build status`** section at the end of `HOW-TO-WORK.md` and stop. Tickets still waiting in `รอ first` → leave `## Build status` to the session that closes the last of them, and stop: the `## รอ first` table is what the user reads.
+
+`## Build status` is written once, when every ticket is closed, and carries the whole-app e2e run that `~/.claude/PIPELINE.md` § DoD ตอนจบ asks for before DoD. It opens with two outcome numbers the user reads when the work closes:
 
 - **Planning time** — **Planning started** → **Planning ended**, from the map these tickets came from (`../map.md` beside `issues/`), or from `issues/01-<slug>.md` for `/small-feature` work. Either line missing → `not recorded`.
 - **Changes of mind after the build** — the count of `round N: first อ่าน:` and `round N: first ลอง:` lines in every ticket's `Rounds`: `grep -hE '^[-* ]*round [0-9]+: first (อ่าน|ลอง):' <issues dir>/*.md | wc -l`. Beside it, write: `counts the times the user found a problem, not the effort spent reading`.
@@ -55,7 +60,7 @@ When the frontier is empty, don't take more work: write the **`## Build status`*
 The session that claims a ticket names itself `<slug>-issue-<NN>` (`<slug>` = the feature dir, `<NN>` = the ticket's number prefix), so parallel sessions can be told apart. Only the claiming session, never a subagent.
 
 1. Read the current name: `grep -h '"custom-title"' ~/.claude/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl 2>/dev/null | tail -1 | jq -r .customTitle`
-2. Empty → rename. Already the target → nothing to do. Any other name → **ask the user first**; never replace it on your own.
+2. Empty → rename. Already the target → nothing to do. Any other name → **ask the user first**; never replace it on your own. In autopilot mode the target is `<slug>-autopilot`, set once when the session enters the loop, since it takes many tickets.
 3. Rename the cmux tab now, and queue `/rename` for the end of this turn: one typed mid-turn is not submitted, and the claiming turn often runs the whole ticket.
    ```sh
    cmux rename-tab --surface "$CMUX_SURFACE_ID" <slug>-issue-<NN>
@@ -85,4 +90,7 @@ Gate 3 drives a real browser, so the app has to be running. Do this before the g
 - **The same review blocker twice.** Two rounds on one finding means the ticket is wrong, not the code. Stop.
 - **An e2e spec that has to create or modify real data.** Ask once, before writing it; **write the answer into `HOW-TO-WORK.md`** so later tickets read it instead of asking again.
 
-Whenever one of these, or the check in step 6, ends the session before the user answers: **clear your name from Assignee** and write one line in the ticket saying what blocked it, so it returns to the frontier carrying its reason.
+Whenever one of these, a stop in **Bring the environment up yourself**, or the check in step 6 needs the user:
+
+- **Normal mode:** ask, and wait. The session ends before the user answers → **clear your name from Assignee** and write one line in the ticket saying what blocked it, so it returns to the frontier carrying its reason.
+- **Autopilot mode:** nobody answers mid-loop, so never wait and never guess. Park the unfinished work as `HOW-TO-WORK.md` says, clear your name from Assignee, write that line, and set the ticket waiting: `**Status:** รอ first — <reason>`, the reason being step 6's or the question in one line. Add its row to `HOW-TO-WORK.md`'s `## รอ first`, then take the next frontier ticket.
