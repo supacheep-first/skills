@@ -10,7 +10,7 @@ Claude Code skills ของฉัน เก็บรวมไว้ที่น
 | [`pordee`](pordee/) | โหมดสื่อสารไทย+อังกฤษแบบบีบคำ ลด token ~60-75% |
 | [`pordee-adhd`](pordee-adhd/) | pordee + จัดโครงคำตอบให้ลงมือทำง่าย (action-first, numbered steps) |
 | [`trim-context`](trim-context/) | ตัดไฟล์ CLAUDE.md/AGENTS.md/runbook ที่บวมให้เหลือแต่ส่วนที่ session ใหม่ต้องรู้ |
-| [`show-me`](show-me/) | `/show-me` พูดเรื่องที่คุยอยู่ใหม่เป็นภาพที่เล็กที่สุดที่พอตอบ (call tree · file tree · diff · svg · artifact) · `to-tickets` อ่านวิธีวาด Shape จากไฟล์นี้ · เขียนใหม่จากแนวคิด `show-me` ของ HumanLayer (MIT) |
+| [`show-me`](show-me/) | `/show-me` พูดเรื่องที่คุยอยู่ใหม่เป็นภาพที่เล็กที่สุดที่พอตอบ · `to-tickets` อ่าน § Views ของไฟล์นี้ · ดัดแปลงจาก `show-me` ของ HumanLayer ประกาศ MIT อยู่ [`show-me/LICENSE`](show-me/LICENSE) |
 
 ## งานพัฒนา (ยกมาจากโปรเจกต์ client เก่า — ตัด reference client ออกแล้ว)
 

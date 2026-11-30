@@ -50,11 +50,11 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 Such a ticket names its reasons on a plain line, first under `## Shape`: `เหตุที่เสี่ยง:` then each word it touches, plus `screen` for a new screen, joined by ` · ` (`เหตุที่เสี่ยง: contract · screen`). `screen` is not a risk category: a new screen gets a Shape so it reuses the components already there. Every other ticket goes without a Shape and without the line: a copy tweak, a one-off script, a bug with an obvious repro, one batch of a wide refactor.
 
-Draw the Shape from the code as it stands, light enough for the user to argue with in the quiz, each part drawn the way `~/.claude/skills/show-me/SKILL.md` § Views draws it (read the file: that skill is user-invoked, so it can't be called from here). The Shape must carry these parts:
+Draw the Shape from the code as it stands, light enough for the user to argue with in the quiz. It carries the three parts below and nothing else, each drawn with the view it names from `~/.claude/skills/show-me/SKILL.md` § Views (read that section from the file: the skill is user-invoked, so it can't be called from here):
 
-- **Call stack** of the path the ticket adds or changes, in diff syntax (`+` added, `-` removed, unchanged lines for context). The screen's part of the path is a **component tree** instead, 5–10 lines: which existing components it reuses, and where each new piece sits.
+- **Call stack** of the path the ticket adds or changes, as a call tree diff. The screen's part of the path is a **component tree** diff instead, 5–10 lines: which existing components it reuses, and where each new piece sits.
 - **File tree** diff: each new or modified file with one line of responsibility, including every document and contract that describes the behaviour being changed, found by grepping the old value (API contract, README, javadoc, the repo's `AGENTS.md`). A document in another repo listed here is part of the ticket: the builder edits it without stopping to ask.
-- **Types and signatures** of each new function, contract or data type on that path: name, parameters, return.
+- **Types and signatures** of each new function, contract or data type on that path, drawn as signatures.
 
 A Shape is complete when every new file, function and type the path needs appears in it. A Shape's new files and helpers are additions and climb the ladder below.
 
