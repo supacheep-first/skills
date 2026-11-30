@@ -92,6 +92,9 @@ ticket. The brief carries the branch table and names the frozen test files.
 
 Implement it yourself when the fix is small enough to finish in a handful of tool calls (≈5) —
 writing the fix and its test costs less than briefing an agent. Delegate everything past that size.
+Fixing it yourself, read **§ The ladder** of `~/.claude/skills/ponytail/SKILL.md` first (its
+root-cause rule included) — the specialist agents read it on their own; you don't. Read that
+section only, never `/ponytail`: invoked, it governs the rest of the session.
 
 ## 6. Review loop
 
