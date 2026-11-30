@@ -16,6 +16,8 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
 
+If the reference is a wayfinder `map.md`, or a spec with one beside it, read the map and the spec its **Destination status** points at. The spec holds what to build; the map and its `tickets/` hold the order, the rejected paths and the traps. A map with no **Spec review** section has not been through `/review-spec`: ask the user whether to run it or skip it, and wait for the answer.
+
 ### 2. Explore the codebase (optional)
 
 If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
@@ -77,6 +79,8 @@ Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock
 Work the **frontier**: any ticket whose blockers are all done, minus anything already claimed (see **Assignee**). For a purely linear chain that means top to bottom.
 
 **On the local-files tracker, also write `.egghead/.wayfinder/<feature-slug>/issues/HOW-TO-WORK.md`** next to the tickets: how to enter the loop (the command to type, path relative to the workspace root, never absolute: `/implement .egghead/.wayfinder/<feature-slug>/issues/HOW-TO-WORK.md`), the frontier rule, the claim rule, the three gates, one ticket per session, and an ASCII board of the tickets with their blocking edges. It is the first file any session opens; the tickets are the detail behind it.
+
+The template's gate lines are the default. A project whose rules name other commands for a ticket type (a backend or docs ticket) writes those commands into that ticket's gate lines and into `HOW-TO-WORK.md`. Work that crosses repos also gets the branch per repo and the merge order in `HOW-TO-WORK.md`.
 
 Give it a **`## Answers already given`** section. It starts with one line per covered addition the user kept in the quiz, so the builder and the review read it as decided rather than raising it again. Every answer the user hands a session mid-loop goes there too — which environment to test against, whether an e2e spec may create real data, a direction already ruled out. A loop that asks the same question every ticket is no better than doing the work by hand, and no session can remember across the others.
 
