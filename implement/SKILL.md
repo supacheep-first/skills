@@ -33,8 +33,15 @@ Everything below applies **inside this loop only**. It says nothing about how to
      The ticket's own e2e spec misses what the diff breaks next door, so the same `local` run also takes the e2e folders the project's `AGENTS.md` names for this diff: those paired with the files it touches, plus any it runs on every ticket. Shared code in the diff, or a file those rules don't place, means the whole suite, as that `AGENTS.md` scopes it. Before the first edit, run the folders the ticket will touch and note `passed` / `skipped` in `Rounds`: green also means no more `skipped` than that.
      A ticket with no user-facing behaviour (a prefactor, one batch of a wide refactor) writes no new spec: the gate is the folder run above, still green.
      When the ticket or `HOW-TO-WORK.md` names another gate 3 for this ticket's type (a backend or docs ticket), that one replaces this gate.
-6. Refresh the feature map and record anything that cost unreasonable time as a gotcha, then close the ticket.
-7. **One ticket per session.** Stop there and report; the next session takes the next frontier ticket. End the report with the command to start it, copied from `HOW-TO-WORK.md`, path relative to the workspace root (`/implement .egghead/…/HOW-TO-WORK.md`), never absolute.
+6. **Stop for the user before closing** when the ticket hits either case below; a ticket that hits both shows both in one stop.
+   - **Its `เหตุที่เสี่ยง:` line names a risk category** (find the line with `grep '^เหตุที่เสี่ยง:'`; the categories are the **Risk categories** table in `~/.claude/skills/to-tickets/SKILL.md`). `screen` alone, or no line, doesn't stop: the user saw that Shape in the quiz. Show, in this order:
+     1. The approved Shape against what was built (call stack · file tree · signatures), each difference from the Shape first.
+     2. The raw diff of only the hunks each named category covers. The project's `AGENTS.md` maps each category to its paths; with no such map, take the files in the Shape's file tree.
+     A `schema` ticket stops here even though **Database shape** (§ Stop and ask) stopped it before the migration: that stop showed a proposal, this one shows the SQL that will run.
+   - **It is the map's first screen ticket**: the lowest-numbered ticket whose `เหตุที่เสี่ยง:` line has `screen`. Leave the app running the way the project's `AGENTS.md` runs a screen with no backend, and give the user its URL and 2–3 things to try. Before running any gate again, shut down the dev server you started for the user: the e2e config starts its own and would attach to that one.
+   The user says ok → step 7. The user asks for a change → the ticket stays open: write `round N: first อ่าน: <the change>` (after reading) or `round N: first ลอง: <the change>` (after trying) in `Rounds`, `N` the next round number, exactly that form since `## Build status` counts it by grep; then fix it, pass the three gates again, and stop here again.
+7. Refresh the feature map and record anything that cost unreasonable time as a gotcha, then close the ticket.
+8. **One ticket per session.** Stop there and report; the next session takes the next frontier ticket. End the report with the command to start it, copied from `HOW-TO-WORK.md`, path relative to the workspace root (`/implement .egghead/…/HOW-TO-WORK.md`), never absolute.
 
 When the frontier is empty, don't take more work: write the **`## Build status`** section at the end of `HOW-TO-WORK.md` and stop.
 
@@ -72,7 +79,7 @@ Gate 3 drives a real browser, so the app has to be running. Do this before the g
 
 - **Database shape**: a new file under `db/migration/`, a new `@Column` / `@SequenceGenerator`, anything that changes a legacy table. Report it, don't write it.
 - **A better path than the ticket's Shape.** Found mid-build, by you or a dev agent: ask before the code changes, then write the approved change back into the ticket's `## Shape`, its `เหตุที่เสี่ยง:` line included.
-- **Another repo's code.** The path you're about to edit lives outside the repo this ticket belongs to. A document the ticket or its Shape names is part of the ticket, whoever owns it: the user approved it there.
+- **Another repo's code.** The path you're about to edit lives outside the repos this ticket belongs to: its own, plus any its Shape names with a branch in `HOW-TO-WORK.md`. A document the ticket or its Shape names is part of the ticket, whoever owns it: the user approved it there.
 - **Another team's documents.** You may fix the spec of the feature you are building (its own `api-spec.md` / `business-logic.md`) when a gate proves it wrong — that is how a discovery here reaches the people upstream. You may not touch documents another team owns.
 - **`git push`.** Committing is fine; publishing is the user's call. (This is a rule of this loop, not a rule about pushing in general.)
 - **The same review blocker twice.** Two rounds on one finding means the ticket is wrong, not the code. Stop.

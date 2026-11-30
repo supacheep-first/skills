@@ -58,6 +58,8 @@ Draw the Shape from the code as it stands, light enough for the user to argue wi
 
 A Shape is complete when every new file, function and type the path needs appears in it. A Shape's new files and helpers are additions and climb the ladder below.
 
+**When the map adds a screen, the first ticket with one is the thinnest path the user can really click**, the one slice that stops short of the backend: the contract the screen calls, with examples, on the ticket's branch of the contract's repo, plus the screen running against those examples through a mock server that reads the contract. The next ticket wires the real backend. That makes it `เหตุที่เสี่ยง: contract · screen`, so it has a Shape; it touches two repos, and its Shape and `HOW-TO-WORK.md` name the branch of both from the start, so neither repo is a reason to stop and ask. `/implement` stops it for the user to try before it closes; the project's `AGENTS.md` says how to run a screen with no backend.
+
 **Every addition climbs the ponytail ladder before it enters a ticket.** An **addition** is anything a ticket tells the builder to bring in: a dependency, plugin, polyfill, helper, abstraction, config option, new file. Stop at the first rung that holds:
 
 1. The spec needs it now, not later.
