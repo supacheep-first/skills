@@ -28,7 +28,7 @@ The map is an **index**, not a store. It lists the decisions made and points at 
 
 The whole map at low resolution, loaded once per session. Open tickets are **not** listed: they are open child issues, found by query.
 
-Its first line, **Planning started**, and the **Planning ended** line at arrival time the planning; `/implement` reports the span in `## Build status`. Take both from `date '+%F %R'`, never from your own sense of the time.
+The body opens with **Planning started** (below any frontmatter); **Planning ended** goes into Destination status at arrival. Take both from `date '+%F %R'`, never from your own sense of the time: `/implement` reports the span in `## Build status`.
 
 ```markdown
 **Planning started:** <YYYY-MM-DD HH:MM, when the map is created>
