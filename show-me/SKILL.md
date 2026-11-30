@@ -43,7 +43,11 @@ Draw from the code as it stands: read the names you show (functions, files, comp
   ├── tax.ts       # rate lookup per region
   └── gateway/     # talks to the payment provider
   ```
-- **Signatures** for new functions, contracts or types: the declarations alone (name, parameters, return), no bodies.
+- **Signatures** for new functions, contracts or types: the declarations alone (name, parameters and return; fields for a type), no bodies:
+  ```text
+  applyCoupon(cart: Cart, code: string): Cart
+  type Coupon = { code: string; percentOff: number; expiresAt: Date }
+  ```
 - **Diff** of any view above, when the point is what changes and the rest already exists: unchanged lines for context, `+` added, `-` removed.
   ```diff
    handleCheckout
