@@ -58,8 +58,6 @@ Draw the Shape from the code as it stands, light enough for the user to argue wi
 
 A Shape is complete when every new file, function and type the path needs appears in it. A Shape's new files and helpers are additions and climb the ladder below.
 
-**When the map adds a screen, the first ticket with one is the thinnest path the user can really click**, the one slice that stops short of the backend: the contract the screen calls, with examples, on the ticket's branch of the contract's repo, plus the screen running against those examples through a mock server that reads the contract. The next ticket wires the real backend. That makes it `เหตุที่เสี่ยง: contract · screen`, so it has a Shape; it touches two repos, and its Shape and `HOW-TO-WORK.md` name the branch of both from the start, so neither repo is a reason to stop and ask. `/implement` stops it for the user to try before it closes; the project's `AGENTS.md` says how to run a screen with no backend.
-
 **Every addition climbs the ponytail ladder before it enters a ticket.** An **addition** is anything a ticket tells the builder to bring in: a dependency, plugin, polyfill, helper, abstraction, config option, new file. Stop at the first rung that holds:
 
 1. The spec needs it now, not later.
@@ -71,6 +69,8 @@ A Shape is complete when every new file, function and type the path needs appear
 An addition that falls through all five goes in as written. One a rung covers goes in as that rung's answer, unless the source (the spec, the user, a repo being copied) names the addition explicitly: then it goes to the quiz with the rung that covers it, and the user decides. The builder's own ponytail cannot catch these later: a ticket outranks it.
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
+
+**The first screen ticket is the one slice that stops short of the backend.** When the map adds a screen, the **first screen ticket** (the first ticket that adds one) is the thinnest path the user can really click: the contract the screen calls, with examples, on the ticket's branch of the contract's repo, plus the screen running against those examples through a mock server that reads the contract. The next ticket wires the real backend, so the user clicks through the screen before any backend exists. That makes it `เหตุที่เสี่ยง: contract · screen`, so it has a Shape; its two repos (contract and app) both get a branch in its Shape and in `HOW-TO-WORK.md` from the start, which makes both part of the ticket. The project's `AGENTS.md` says how to run a screen with no backend.
 
 ### 4. Quiz the user
 
@@ -109,7 +109,7 @@ Give it a **`## Answers already given`** section. It starts with one line per co
 
 ### 6. Close the loop
 
-The tickets are a **build loop**, the mirror of a wayfinder map: one ticket per session, claim before work, close only through the gates, repeat until the frontier is empty.
+The tickets are a **build loop**, the mirror of a wayfinder map: one ticket per session, claim before work, close only through the gates (and the user's ok, on a ticket `/implement` stops for the user's check), repeat until the frontier is empty.
 
 When the last ticket closes, that session writes a **`## Build status`** section at the end of `HOW-TO-WORK.md` and does nothing else: what now works end to end, which tickets are closed, what is left, and who owns it. Without it the next reader finds a wall of closed tickets and no way to tell whether the feature is shippable.
 
@@ -143,11 +143,12 @@ _(the Shape approved in the quiz; drop this section when the ticket has none. Th
 - [ ] **Gate 1 — runnable check green** (this repo's own bar: typecheck / lint / build / unit tests)
 - [ ] **Gate 2 — `/code-review` leaves no blocker**
 - [ ] **Gate 3 — an e2e spec covers this ticket's own behaviour and `pnpm test:e2e <spec>` (local) passes, with the folders `/implement` Gate 3 adds** (a plain spec file, no report, no screenshots; extend an existing flow/helper before writing a new file; no `cdp.ts`, values only via `tests/e2e/env.ts`; `local` has no fixtures of its own — copy `.env.dev` into `.env.local`, gitignored, change only the base/API URL to localhost. `pnpm test:e2e:dev` is the user's own command after a PR/deploy, not a gate)
+- [ ] **The user's check — the user said ok** _(only on a ticket `/implement` stops before close: a risk category on its `เหตุที่เสี่ยง:` line, or the first screen ticket; drop this line otherwise)_
 - [ ] Feature map refreshed, and anything that cost unreasonable time recorded as a gotcha
 
 ## Rounds
 
-_(one line per failed review round — `round 1: <finding>` — so the next round reads it instead of remembering it. The same finding twice means the ticket is wrong: stop and ask.)_
+_(one line per failed review round — `round 1: <finding>` — so the next round reads it instead of remembering it. The same finding twice means the ticket is wrong: stop and ask. A change the user asks for at the check gets its own line: `round N: first อ่าน: <change>` or `round N: first ลอง: <change>`.)_
 
 </local-ticket-template>
 
