@@ -45,14 +45,14 @@ Nobody answers questions during this loop. A question answered in `## Answers al
 
 ## Wake-ups
 
-- The heartbeat: `CronCreate` every 15 minutes, with this prompt: `heartbeat <slug>: something running (an agent yet to report · a background task · compact-next whose PID in $TMPDIR/compact-next-<surface>.log is alive and whose log has moved past armed) → answer in one line and end the turn · compact-next still at armed → it missed the turn's end: kill that PID · nothing running → read <map dir>/issues/HOW-TO-WORK.md and carry on · loop ended → CronDelete this job`
+- The heartbeat: `CronCreate` every 15 minutes, with this prompt: `heartbeat <slug>: something running (an agent yet to report · a background task · compact-next: the last armed line of $TMPDIR/compact-next-<surface>.log names a live PID and has lines after it) → answer in one line and end the turn · that armed line is the log's last → compact-next missed the turn's end: kill its PID and go on as nothing running · nothing running → read <map dir>/issues/HOW-TO-WORK.md and carry on · loop ended → CronDelete this job`
 - End a turn only while something will wake the session: an agent that will report back, a background task still running, or `compact-next.sh` armed. Nothing → keep working in this turn, until `## Loop end` stops the loop.
 
 ## Stuck
 
 A ticket is stuck when `/implement` sets it waiting on the user (end of **Stop and ask**), or when a gate is still red after three rounds of fixes.
 
-1. Park the unfinished work so the next ticket starts on a clean tree: in each repo it touched, commit it to `<work branch>-wip-<NN>` (a hook refuses → save `git diff` as `<NN>.patch` beside the tickets) and switch back to the work branch. The ticket's one line says where it went.
+1. Close the agents working on it, then park the unfinished work so the next ticket starts on a clean tree: in each repo it touched, commit it to `<work branch>-wip-<NN>` (a hook refuses → save `git diff` as `<NN>.patch` beside the tickets) and switch back to the work branch. The ticket's one line says where it went.
 2. Set the ticket waiting as `/implement` says.
 3. Take another frontier ticket. When the gate 3 environment parked this one, check it before building the next ticket that needs it; still down → park that one too, unbuilt.
 
@@ -74,7 +74,7 @@ Kill only the PIDs listed here.
 
 The frontier is empty:
 
-1. Write `## Build status` only as `/implement` says: once every ticket is closed. Tickets still waiting leave it unwritten, and `## รอ first` is what the user reads.
+1. Write `## Build status` only as `/implement` says: once every ticket is closed. Tickets still waiting leave it unwritten, and `## รอ first` is what the user reads. Its whole-app e2e opened a fix ticket → the loop isn't over: back to `## Many tickets per session` step 3.
 2. Shut down each process in `## Env left running` by its PID.
 3. Close every agent the loop started, and `CronDelete` the heartbeat.
 4. Never arm `compact-next.sh` again: it would send `/implement` with nothing to take, over and over.

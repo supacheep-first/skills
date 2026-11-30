@@ -113,7 +113,7 @@ Give it a **`## Answers already given`** section. It starts with one line per co
 
 The tickets are a **build loop**, the mirror of a wayfinder map: one ticket per session (ticket after ticket on autopilot), claim before work, close only through the gates (and the user's ok, on a ticket `/implement` stops for the user's check), repeat until every ticket is closed.
 
-When the last ticket closes, that session writes a **`## Build status`** section at the end of `HOW-TO-WORK.md` and does nothing else: what now works end to end, which tickets are closed, what is left, and who owns it. Without it the next reader finds a wall of closed tickets and no way to tell whether the feature is shippable.
+When the last ticket closes, that session runs the whole-app e2e `/implement` describes, then writes a **`## Build status`** section at the end of `HOW-TO-WORK.md` and does nothing else: what now works end to end, which tickets are closed, what is left, and who owns it. Without it the next reader finds a wall of closed tickets and no way to tell whether the feature is shippable.
 
 Anything the loop produced but did not finish (a full DoD report, another team's work, an open question the spec already carries) goes in that section's table, never back into a ticket.
 
