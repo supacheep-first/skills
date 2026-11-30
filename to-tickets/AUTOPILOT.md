@@ -4,7 +4,7 @@ The user said the build loop will run on **autopilot**: unattended, with nobody 
 
 ## Before publishing: leave `/implement` nothing to ask
 
-Every question nobody is there to answer parks a ticket. Ask the user now and write each answer into `## Answers already given`, or into the ticket it belongs to. This is done when every **Stop and ask** item of `/implement` either has its answer written down or cannot arise in these tickets.
+Every question nobody is there to answer parks a ticket. Ask the user now and write each answer into `## Answers already given`, or into the ticket it belongs to. This is done when each line below has its answer, or cannot arise in these tickets.
 
 - The repos each ticket may edit, with branch and base per repo, and the merge order.
 - Database: the tables and columns the tickets may add, or none.
@@ -19,11 +19,10 @@ Every question nobody is there to answer parks a ticket. Ask the user now and wr
 - The tickets that need a security review.
 - What the builders would otherwise look up: real response JSON, the params the server accepts, signatures of helpers to reuse.
 - The spec's open questions: none left.
-- A map with an artifact: the step that updates it after each closed ticket.
 
 ## Write into `HOW-TO-WORK.md`
 
-Put `**โหมด:** autopilot` on the first line under the title: `/implement` reads the mode with grep. Then add the sections below, `<slug>` and `<map dir>` filled in.
+Put `**โหมด:** autopilot` on the first line under the title: `/implement` reads the mode with grep. Then add the sections below, with `<slug>` filled in and `<map dir>` as the loop's command writes it (the folder holding `issues/`, relative to the workspace root).
 
 <autopilot-sections>
 
@@ -31,34 +30,35 @@ Nobody answers questions during this loop. A question answered in `## Answers al
 
 ## Many tickets per session
 
-1. A session entering the loop, once: name it (`/implement` § Name the session) and create the heartbeat (`## Never end a turn with nothing to wake the session`).
+1. A session entering the loop, including one the user starts to answer a `รอ first` ticket, once: name it (`/implement` § Name the session) and create the heartbeat (`## Wake-ups`).
 2. A ticket closed, or waiting in `รอ first`: write it down before the compact, since the next ticket starts from the files alone.
    - the ticket's `Rounds`
    - a new item at the end of `## Answers already given`, titled `Left by ticket NN`: what later tickets build on (file · heading · helper · signature), and each value that differs from the ticket
    - `## Env left running`: PID and port of each process the session started; delete the rows of those it shut down
-3. Arm the compact, then end the turn:
+   - the map's artifact, when it has one: updated and published
+3. Frontier empty → `## Loop end`. Otherwise arm the compact, then end the turn:
    ```
    nohup sh ~/.claude/skills/implement/compact-next.sh "$CMUX_SURFACE_ID" '<slug> autopilot: closed tickets · waiting tickets · next frontier ticket' '/implement <map dir>/issues/HOW-TO-WORK.md' >/dev/null 2>&1 &
    ```
-   It waits for the turn to end, sends `/compact`, waits for the compact to finish, then sends the `/implement` line, logging to `$TMPDIR/compact-next-<surface>.log`. The log still at `armed` a minute after the turn ended → kill the PID in the log and take the next ticket yourself. No `$CMUX_SURFACE_ID` (not in cmux): nothing can type into the session, so skip the compact and take the next ticket in this turn.
-4. After the compact, read this file again in full before taking the next ticket; the compact's summary is no substitute. Check with `CronList` that the heartbeat is still there.
+   It waits for the turn to end, sends `/compact`, waits for the compact to finish, then sends the `/implement` line, logging to `$TMPDIR/compact-next-<surface>.log`. No `$CMUX_SURFACE_ID` (not in cmux): nothing can type into the session, so skip the compact and take the next ticket in this turn.
+4. After the compact, read this file again in full before taking the next ticket; the compact's summary is no substitute. Check with `CronList` that the heartbeat is still there; gone → create it again.
 
-## Never end a turn with nothing to wake the session
+## Wake-ups
 
-- Create the heartbeat with `CronCreate`, every 15 minutes, with this prompt: `heartbeat <slug>: something running (an agent yet to report · a background task · compact-next armed) → answer in one line and end the turn · nothing running → read <map dir>/issues/HOW-TO-WORK.md and carry on · loop ended → CronDelete this job`
-- End a turn only while something will wake the session: an agent that will report back, a background task still running, or `compact-next.sh` armed. Nothing → keep working in this turn.
+- The heartbeat: `CronCreate` every 15 minutes, with this prompt: `heartbeat <slug>: something running (an agent yet to report · a background task · compact-next whose PID in $TMPDIR/compact-next-<surface>.log is alive and whose log has moved past armed) → answer in one line and end the turn · compact-next still at armed → it missed the turn's end: kill that PID · nothing running → read <map dir>/issues/HOW-TO-WORK.md and carry on · loop ended → CronDelete this job`
+- End a turn only while something will wake the session: an agent that will report back, a background task still running, or `compact-next.sh` armed. Nothing → keep working in this turn, until `## Loop end` stops the loop.
 
 ## Stuck
 
-Stuck = a **Stop and ask** item of `/implement` with no answer in `## Answers already given` · the same review blocker twice · a gate 3 environment that won't come up.
+A ticket is stuck when `/implement` sets it waiting on the user (end of **Stop and ask**), or when a gate is still red after three rounds of fixes.
 
-1. Park the unfinished work so the next ticket starts on a clean tree: commit it to `<work branch>-wip-<NN>`, then switch back to the work branch.
-2. Set the ticket waiting as `/implement` says (end of **Stop and ask**), with `stuck: <reason>` and the question in its `Rounds`.
-3. Take another frontier ticket.
+1. Park the unfinished work so the next ticket starts on a clean tree: in each repo it touched, commit it to `<work branch>-wip-<NN>` (a hook refuses → save `git diff` as `<NN>.patch` beside the tickets) and switch back to the work branch. The ticket's one line says where it went.
+2. Set the ticket waiting as `/implement` says.
+3. Take another frontier ticket. When the gate 3 environment parked this one, check it before building the next ticket that needs it; still down → park that one too, unbuilt.
 
 ## รอ first
 
-One row per ticket waiting on the user. `Waits on` is its `รอ first —` reason. `Continue with` is what the user types: `/implement <map dir>/issues/HOW-TO-WORK.md <NN>` for a check, which the session then shows, or the same plus the answer for a question. The session that handles the answer deletes the row.
+One row per ticket waiting on the user. `Waits on` is its `รอ first —` reason. `Continue with` is what the user types: `/implement <map dir>/issues/HOW-TO-WORK.md <NN>` for a check, which the session then shows, or the same plus the answer for a question.
 
 | Ticket | Waits on | Continue with |
 |---|---|---|

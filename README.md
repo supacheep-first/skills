@@ -17,7 +17,7 @@ Claude Code skills ของฉัน เก็บรวมไว้ที่น
 
 | skill | ทำอะไร |
 |---|---|
-| [`implement`](implement/) | ทำงานจาก spec/ticket set — ticket loop, 3 gates (build/review/e2e), one ticket per session |
+| [`implement`](implement/) | ทำงานจาก spec/ticket set — ticket loop, 3 gates (build/review/e2e), one ticket per session (หลายใบเมื่อเป็นโหมด autopilot) |
 | [`tdd`](tdd/) | Test-driven development, red-green-refactor |
 | [`fix-bug`](fix-bug/) | loop แก้บั๊ก: confirm goal → repro (red) → root cause → plan → delegate → review loop → close |
 | [`fix-bug-parallel`](fix-bug-parallel/) | `fix-bug` หลายบั๊กพร้อมกัน บั๊กละ session/worktree — เทสต์หนักเข้าคิวผ่านสคริปต์ `heavy-test` (Python stdlib) ที่สลับ service ของ worktree เข้า port แล้วคืนตัวหลักเสมอ · ข้อมูลโปรเจกต์อยู่ใน `.claude/heavy-test.ini` |
