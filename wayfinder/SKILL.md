@@ -20,7 +20,7 @@ Every map and ticket is an issue, so it has a **name**: its title. In everything
 
 The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`, the canonical artifact. Its tickets are child issues of the map.
 
-The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
+The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links. The one exception is a [default](#defaults): it has no ticket, so its line in Decisions-so-far is the whole record.
 
 **Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker: the map at `.egghead/.wayfinder/<slug>/map.md`, one file per ticket in `tickets/` beside it. `/to-tickets` later writes its build tickets into `issues/` in the same dir.
 
@@ -31,9 +31,11 @@ The whole map at low resolution, loaded once per session. Open tickets are **not
 The body opens with **Planning started** (below any frontmatter); **Planning ended** goes into Destination status at arrival. Take both from `date '+%F %R'`, never from your own sense of the time: `/implement` reports the span in `## Build status`.
 
 ```markdown
-**Planning started:** <YYYY-MM-DD HH:MM, when the map is created>
+**Planning started:** <YYYY-MM-DD HH:MM, from charting step 1>
 
 ## Destination
+
+<the goal in three lines, in the user's own words: the problem · who hits it · how success is measured>
 
 <what reaching the end of this map looks like: the spec, decision, or change this effort is finding its way to. One or two lines; every session orients to it before choosing a ticket.>
 
@@ -43,9 +45,10 @@ The body opens with **Planning started** (below any frontmatter); **Planning end
 
 ## Decisions so far
 
-<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds; a default has no ticket, so no link -->
 
 - [<closed ticket title>](link): <one-line gist of the answer>
+- ค่าตั้งต้น: <the value, and what it decides>
 
 ## Destination status
 
@@ -78,14 +81,33 @@ Blocking uses the tracker's **native** dependency relationship: essential becaus
 
 The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
 
+### The overview
+
+`overview.html` is the map drawn as a picture, for a reader who never saw the chat. It sits in the map's dir (on a remote tracker, linked from **Notes**). It is drawn from the Destination, the tickets and Decisions-so-far, and holds nothing of its own: a decision still lives only in its ticket. Build it through the `artifact-design` skill, in this layout:
+
+1. **Top:** one sentence on what the page explains · a three-state status key (decided · deciding · undecided) · a terms-used box, one term per line.
+2. **Now vs destination**, the first section: a who-calls-whom architecture picture, now on the left with ✕ on each present problem, the destination on the right with ✓. Under it, the database tables the work touches, split into **add · change · read**. The database leads because its expected pain is the highest. The project's `AGENTS.md` names where table and column names come from; when nothing is touched, say so.
+3. **One topic per section:** one SVG of the mechanism · 3–5 plain-language bullets · a row of status chips naming the tickets. Letters on the picture match the bullets under it.
+4. **Undecided parts** stay in the same picture, drawn with a dashed outline.
+5. **What we need from others:** a table of what · from whom · what happens without it.
+6. **Appendix:** the decisions table, the facts surveyed, and what's out of scope, inside `<details>` at the end of the page.
+
+**Redraw on every decision**, never once at the end: change the picture, bullets and chips of the section that decision answers, or add a section of the same shape for a new topic. The page stays a picture; a table growing in its body turns it into minutes.
+
 ## Ticket Types
 
-Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).
+Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this). The one carve-out is a [default](#defaults), which never becomes a ticket.
 
 - **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with "research". Use when knowledge outside the current working directory is required.
 - **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by calling the Skill tool with "prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
-- **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
+- **Grilling** (HITL): Conversation. The usual case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
 - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
+
+## Defaults
+
+A technical question that is cheap to reverse and touches no risk category (the table in `to-tickets` step 3) gets a **default** instead of a ticket: propose a value in one line and move on, without grilling. It is the one answer the agent supplies outside a live exchange. Record it in Decisions-so-far as an unlinked line opening `ค่าตั้งต้น:`; the user can change it at any time.
+
+A question of intent goes to the user every time, risk category or not: who should see what, what is allowed, whether it can be cut, how far is enough. Spend the grilling on those and on the high-pain questions.
 
 ## Fog of war
 
@@ -136,14 +158,17 @@ Two modes. Either way, **never resolve more than one ticket per session**, with 
 
 ### Chart the map
 
-User invokes with a loose idea.
+User invokes with a loose idea, often with a source document (a BRD, a brief) behind it.
 
-1. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
-2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
-3. **Create the map** (label `wayfinder:map`): **Planning started** on top, Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
-4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
-5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket.
-6. Stop: charting is one session's work; it hand-resolves nothing.
+1. **Draft the goal.** Run `date '+%F %R'`: that is **Planning started**. Read the source (with none, the idea itself) and draft the goal in three lines: the problem · who hits it · how success will be measured. Under them, point at what the source leaves unsaid and where it contradicts itself. The user rewrites the lines in their own words; the gaps are where their thinking starts. **Done when** the user has given back all three lines: their wording, not your draft, opens **Destination**.
+2. **Choose the road.** Judge the size from the goal and a quick look at the code. Work that fits one agent session and has no fog is small: propose `/small-feature`, carrying the goal over, and the user decides. Risk categories don't decide size. A wrong call is cheap, since each road hands over to the other. **Done when** the user has picked the road; `/small-feature` ends this skill.
+3. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
+4. **Draw the overview** (see [The overview](#the-overview)), so the breadth-first grilling happens over a picture.
+5. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. Settle the low-pain technical ones as [defaults](#defaults) on the way.
+6. **Create the map** (label `wayfinder:map`): **Planning started** on top, Destination and Notes filled in, Decisions-so-far holding only the defaults, the fog sketched into **Not yet specified**.
+7. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
+8. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket.
+9. Stop: charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map
 
@@ -152,8 +177,8 @@ User invokes with a map (URL or number). A ticket is **optional**: without one, 
 1. Load the **map**: the low-res view, not every ticket body.
 2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work, then name the session `<slug>-ticket-<NN>` (see **Name the session**).
 3. Resolve it. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
-5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
+4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, **append a context pointer** to the map's Decisions-so-far, and redraw [the overview](#the-overview).
+5. Add newly-surfaced tickets (create-then-wire), settling the low-pain technical ones as [defaults](#defaults) instead; graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 6. **Check for arrival.** If the frontier is now empty, graduate what remains in **Not yet specified**; if nothing remains there either, you have arrived: write **Destination status** (see [Arrival](#arrival)) and stop.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
