@@ -70,7 +70,8 @@ Gate 3 drives a real browser, so the app has to be running. Do this before the g
 ### Stop and ask — these are not yours to decide
 
 - **Database shape**: a new file under `db/migration/`, a new `@Column` / `@SequenceGenerator`, anything that changes a legacy table. Report it, don't write it.
-- **Another repo's code.** The path you're about to edit lives outside the repo this ticket belongs to.
+- **A better path than the ticket's Shape.** Found mid-build, by you or a dev agent: ask before the code changes, then write the approved change back into the ticket's `## Shape`.
+- **Another repo's code.** The path you're about to edit lives outside the repo this ticket belongs to, and the ticket's Shape does not list it.
 - **Another team's documents.** You may fix the spec of the feature you are building (its own `api-spec.md` / `business-logic.md`) when a gate proves it wrong — that is how a discovery here reaches the people upstream. You may not touch documents another team owns.
 - **`git push`.** Committing is fine; publishing is the user's call. (This is a rule of this loop, not a rule about pushing in general.)
 - **The same review blocker twice.** Two rounds on one finding means the ticket is wrong, not the code. Stop.
