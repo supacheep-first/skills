@@ -92,7 +92,7 @@ The answer isn't part of the body; it's recorded on resolution (see [Work throug
 5. **What we need from others:** a table of what · from whom · what happens without it.
 6. **Appendix:** the decisions table, the facts surveyed, and what's out of scope, inside `<details>` at the end of the page.
 
-**Redraw whenever the map changes** (a decision, a default, new tickets), never once at the end: change the picture, bullets and chips of the section that decision answers, or add a section of the same shape for a new topic. The page stays a picture; a table growing in its body turns it into minutes.
+**Redraw whenever the map changes** (a decision, a default, new tickets), never once at the end: change the picture, bullets and chips of the section the change touches, or add a section of the same shape for a new topic. The page stays a picture; a table growing in its body turns it into minutes.
 
 ## Ticket Types
 
@@ -162,7 +162,7 @@ User invokes with a loose idea, often with a source document (a BRD, a brief) be
 
 1. **Draft the goal.** Run `date '+%F %R'`: that is **Planning started**. Read the source (with none, the idea itself) and draft the goal in three lines: the problem · who hits it · how success will be measured. Under them, point at what the source leaves unsaid and where it contradicts itself. The user rewrites the lines in their own words; the gaps are where their thinking starts. **Done when** the user has given back all three lines: their wording, not your draft, opens **Destination**.
 2. **Choose the road.** Judge the size from the goal and a quick look at the code. Size follows the `/small-feature` bar alone: work that fits one agent session and has no fog is small. Propose `/small-feature` for it; the user decides and starts it, carrying the goal over. A wrong call is cheap, since each road hands over to the other. **Done when** the user has picked the road; `/small-feature` ends this skill.
-3. **Draw the overview** (see [The overview](#the-overview)), so the rest of charting happens over a picture. **Done when** it is published with its top and its now-vs-destination section.
+3. **Draw the overview** (see [The overview](#the-overview)), so the rest of charting happens over a picture; its destination side comes from the goal and stays dashed until step 4. **Done when** it is published with its top and its now-vs-destination section.
 4. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled before the frontier.
 5. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. Settle the low-pain technical ones as [defaults](#defaults) on the way.
 6. **Create the map** (label `wayfinder:map`): **Planning started** on top, Destination and Notes filled in, Decisions-so-far holding only the defaults, the fog sketched into **Not yet specified**.
