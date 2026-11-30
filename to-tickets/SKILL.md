@@ -140,7 +140,7 @@ _(the Shape approved in the quiz; drop this section when the ticket has none. Th
 
 - [ ] **Gate 1 — runnable check green** (this repo's own bar: typecheck / lint / build / unit tests)
 - [ ] **Gate 2 — `/code-review` leaves no blocker**
-- [ ] **Gate 3 — an e2e spec covers this ticket's own behaviour and `pnpm test:e2e <spec>` (local) passes** (a plain spec file, no report, no screenshots; extend an existing flow/helper before writing a new file; no `cdp.ts`, values only via `tests/e2e/env.ts`; `local` has no fixtures of its own — copy `.env.dev` into `.env.local`, gitignored, change only the base/API URL to localhost. `pnpm test:e2e:dev` is the user's own command after a PR/deploy, not a gate)
+- [ ] **Gate 3 — an e2e spec covers this ticket's own behaviour and `pnpm test:e2e <spec>` (local) passes, with the folders `/implement` Gate 3 adds** (a plain spec file, no report, no screenshots; extend an existing flow/helper before writing a new file; no `cdp.ts`, values only via `tests/e2e/env.ts`; `local` has no fixtures of its own — copy `.env.dev` into `.env.local`, gitignored, change only the base/API URL to localhost. `pnpm test:e2e:dev` is the user's own command after a PR/deploy, not a gate)
 - [ ] Feature map refreshed, and anything that cost unreasonable time recorded as a gotcha
 
 ## Rounds
