@@ -12,21 +12,23 @@ Three roles, as in `review-spec` (Elephant-Goldfish Model): **Elephant** is this
 
 **Stops** — the loop waits for the user at step 0's goal and at step 4's table. Everywhere else it flows.
 
+**Project facts** — screen repos, repos whose branch must be asked, the feature map and its check, sibling repos, where gate commands live — come from `.claude/small-feature.md`, the first found walking up from the working directory. Read it before step 0. Where it and this skill disagree, the file wins. No file → the generic wording below.
+
 ## 0. Goal
 
 Run `date '+%F %R'` before anything else: that is **Planning started**, kept for the ticket in step 3. `/implement` reports planning time in `## Build status` from the two times on the ticket.
 
 Invoke `grilling`. State the feature as one falsifiable sentence — who does what, sees what, and what sits outside — and get the user's yes.
 
-- Screen in an `app-*`: ask for the Penpot file link and frame now; they go into the ticket.
-- Name the branch per repo the work touches. `app-user`: ask the user which branch before any checkout.
+- Screen work: ask for the Penpot file link and frame now; they go into the ticket.
+- Name the branch per repo the work touches. A repo whose branch the project file says to ask: ask before any checkout.
 - More than one agent session can hold, or fog the conversation cannot clear → stop and propose `/wayfinder`, naming the fog.
 
 **Done when** the user has confirmed the sentence and the branch per repo.
 
 ## 1. Reuse sweep
 
-In order: the feature map (`.feature-map/<slug>.md` in DOE; `bash .feature-map/_fingerprint.sh check <slug>`) → grep for the helper or component that already does it → the sibling repo (`app-admin` ↔ `app-pwh`, `app-lib`) → a live call: the real API response, and more than one row of real data. Keep the edge values the live call turns up (nulls, legacy formats); they become rows in step 3.
+In order: the project's feature map, if it has one → grep for the helper or component that already does it → the sibling repo, if any → a live call: the real API response, and more than one row of real data. Keep the edge values the live call turns up (nulls, legacy formats); they become rows in step 3.
 
 Every addition passes: needed now? · already in the codebase? · stdlib, platform or an installed dependency does it? Reuse as far as an export or visibility change gets you; a new signature that touches more than 5 places goes to the user. Code that looks unused gets reported, not deleted.
 
@@ -51,7 +53,7 @@ Pick `<slug>` and read `.egghead/.wayfinder/<slug>/` first if it exists — it i
 
 Write two files there, absolute paths in every brief:
 
-- `issues/01-<slug>.md` — the `<local-ticket-template>` block in `~/.claude/skills/to-tickets/SKILL.md`, with `**Planning started:** <step 0's time>` under the title. The body stands alone, since the goldfish reads nothing else: What to build · reuse lines from step 1 · a `## Constraints` section from step 1 · traps · Penpot link and frame · **branch table** (rule · branch · input · expected · test case · fixture — rules come from steps 0 and 2, edge values from step 1). Gate lines carry the commands for this ticket's kind from the project's `AGENTS.md` (DOE: § ด่าน 1 และ 3).
+- `issues/01-<slug>.md` — the `<local-ticket-template>` block in `~/.claude/skills/to-tickets/SKILL.md`, with `**Planning started:** <step 0's time>` under the title. The body stands alone, since the goldfish reads nothing else: What to build · reuse lines from step 1 · a `## Constraints` section from step 1 · traps · Penpot link and frame · **branch table** (rule · branch · input · expected · test case · fixture — rules come from steps 0 and 2, edge values from step 1). Gate lines carry the commands for this ticket's kind from the project's `AGENTS.md`.
 - `issues/HOW-TO-WORK.md` — as `to-tickets` §5 describes: entry command, frontier and claim rules, gates, branch per repo, and `## Answers already given` holding step 2's answers. Add `## กับดัก` for what steps 1–2 cost time to learn.
 
 **Done when** the ticket carries **Planning started**, every table row has a rule and an expected value, and the test-case column is empty.
