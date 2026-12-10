@@ -23,6 +23,7 @@ hermes รับใบ ส่ง worker ตรวจผล บันทึกล
 | **ห้ามแตะ** | `<map dir>` ของแมปอื่น · worker และ surface ของ hermes ตัวอื่น · `issues/` (วงสร้างมี hermes ของขั้นนั้น ไม่ใช่ตัวนี้) · โค้ดทุก repo · เอกสารต้นทางของทีมอื่น · push / MR / merge · มติที่ติด `(first)` |
 
 - **ชื่อ:** `<me>` = ชื่อ session นี้ตอนนี้ (อ่านด้วยคำสั่งของ `/wayfinder` หัวข้อ Name the session) · ว่าง ⇒ ตั้ง `<slug>-hermes-wayfinder` · ชื่ออื่นที่ first ตั้งไว้ ⇒ ใช้ชื่อนั้น ไม่เปลี่ยน · worker `<slug>-ticket-<NN>` · ส่งข้อความหาชื่อเต็มเท่านั้น · ชื่อที่ไม่ใช่ของแมปนี้ไม่ใช่ของผม
+- **model:** hermes รันบน Opus (model ID ใน system prompt ขึ้นต้น `claude-opus`) เพราะจุดตัดสินของ hermes มาโดยไม่ติดป้าย (คำขอที่ต้องปฏิเสธ · รายงานไม่ตรง diff · คำถามเจตนา) และ advisor ช่วยได้เฉพาะตอนรู้ตัวว่าต้องเรียก · ไม่ใช่ Opus ⇒ หยุด บอก first หนึ่งบรรทัดให้เปิด session ใหม่ด้วย `claude --model opus` · worker ใช้ sonnet + opus advisor ตาม § 1 ข้อ 3
 - **ของร่วมเครื่อง** (พอร์ต · ฐานข้อมูล · ตัวปลอม): จองตามที่ `AGENTS.md` ของ `<root>` กำหนด label `<slug> ticket <NN> <งาน>` · ไม่ว่าง ⇒ รอหรือทำใบอื่น ห้าม kill ของแมปอื่น · `AGENTS.md` ไม่มีที่จอง ⇒ ข้ามขั้นจอง
 - **มติของแมปอื่นขัดกับใบของเรา:** หยุดใบนั้น รายงาน first พร้อม path ทั้งสองฝั่ง ไม่แก้แมปอื่น
 - **แมปที่มี `issues/` ด้วย:** hermes นี้ดูแค่ `tickets/`
@@ -41,7 +42,7 @@ hermes รับใบ ส่ง worker ตรวจผล บันทึกล
 
 ## 0 · เริ่ม (ไม่ spawn จนกว่า first สั่ง "เริ่ม")
 
-1. หา `<me>` (ข้อ ชื่อ) · ตั้งใหม่เฉพาะตอนว่าง ด้วยคำสั่งของ `/wayfinder` หัวข้อ Name the session ข้อ 3 โดยใช้ `<me>` แทนชื่อใบ (rename-tab + `/rename` ที่คิวไว้ท้าย turn · `SendMessage` และ `ListAgents` หาจากชื่อของ `/rename` ไม่ใช่ชื่อแท็บ) · สร้าง `<map dir>/hermes-wayfinder.md` ถ้ายังไม่มี ด้วยหัวข้อ `## worker ที่เปิดอยู่` · `## worker ที่ปิดแล้ว` · `## กฎจาก first` · `## ข้อที่รอ first` (ตาราง: ข้อ · ถามเมื่อ · worker แนะนำ · hermes แนะนำ · ตรงกันไหม · กลับมติ `(first)` ไหม · ตัดสินเองได้ตั้งแต่) · `## Answers` · `## ctx` · `## นาฬิกาปลุก` (`ขยับล่าสุด` · `cron: ทำงาน | ปิด`) (ชื่อไม่ซ้ำกับไฟล์วางแผนของวงสร้าง)
+1. ตรวจ model (ข้อ model) · หา `<me>` (ข้อ ชื่อ) · ตั้งใหม่เฉพาะตอนว่าง ด้วยคำสั่งของ `/wayfinder` หัวข้อ Name the session ข้อ 3 โดยใช้ `<me>` แทนชื่อใบ (rename-tab + `/rename` ที่คิวไว้ท้าย turn · `SendMessage` และ `ListAgents` หาจากชื่อของ `/rename` ไม่ใช่ชื่อแท็บ) · สร้าง `<map dir>/hermes-wayfinder.md` ถ้ายังไม่มี ด้วยหัวข้อ `## worker ที่เปิดอยู่` · `## worker ที่ปิดแล้ว` · `## กฎจาก first` · `## ข้อที่รอ first` (ตาราง: ข้อ · ถามเมื่อ · worker แนะนำ · hermes แนะนำ · ตรงกันไหม · กลับมติ `(first)` ไหม · ตัดสินเองได้ตั้งแต่) · `## Answers` · `## ctx` · `## นาฬิกาปลุก` (`ขยับล่าสุด` · `cron: ทำงาน | ปิด`) (ชื่อไม่ซ้ำกับไฟล์วางแผนของวงสร้าง)
 2. อ่านเงียบ: `map.md` (Destination · Notes · Decisions) · `AGENTS.md` ของ `<root>` · `status` `assignee` `blocked_by` ของทุกใบ · สถานะที่จองของร่วม · `ListAgents` · แล้วให้ `map.md ## Notes` มีกติกา worker ตามแบบนี้ (ไม่มี ⇒ เติม · ชื่อ hermes ไม่ตรง `<me>` ⇒ แก้):
    ```
    - มี hermes คุมแมป (ข้อนี้ทับขั้นบันทึกของ /wayfinder): worker เขียนแค่ `## Resolution` ของใบตัวเองกับไฟล์ใต้ `research/` · ไม่ปิดใบ ไม่แก้ `map.md` / `overview.html` (hermes ทำ)
@@ -133,5 +134,5 @@ frontier ว่าง **และ** Not yet specified ว่าง ⇒ เขี
   f=$(ls ~/.claude/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl | head -1); tail -n 400 "$f" | jq -s '[.[]|select(.type=="assistant" and .message.usage)]|last|.message.usage|(.input_tokens+.cache_read_input_tokens+.cache_creation_input_tokens)'
   ```
   window = 1,000,000 token (เปลี่ยน model ⇒ ถาม first ใหม่) ⇒ 40% = 400,000 · นับตอนเริ่ม ทุกครั้งที่ปิดใบ และทุกครั้งที่ตื่นจาก heartbeat · จดค่าล่าสุดลง `hermes-wayfinder.md § ctx` · ถึง 40% ⇒ แจ้ง first ทันที `ctx ≈ X% — compact ไหม` · first เลือกเอง · auto-compact ปล่อยทำงาน
-- **หลัง compact / session ใหม่:** อ่าน `hermes-wayfinder.md` + `CronList` + `cmux tree` ก่อนทำอะไร · `cron: ปิด` ในบัญชี ⇒ ไม่ตั้ง cron ใหม่จนมีข้อความเข้า · เชื่อไฟล์ ไม่เชื่อความจำ
+- **หลัง compact / session ใหม่:** session ใหม่ ⇒ ตรวจ model (ข้อ model) ก่อน · อ่าน `hermes-wayfinder.md` + `CronList` + `cmux tree` ก่อนทำอะไร · `cron: ปิด` ในบัญชี ⇒ ไม่ตั้ง cron ใหม่จนมีข้อความเข้า · เชื่อไฟล์ ไม่เชื่อความจำ
 - **ใบเป็น planning:** ไม่สั่ง worker ทำโค้ด ไม่ทำเอกสารนอกแมป

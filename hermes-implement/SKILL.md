@@ -25,6 +25,7 @@ hermes จัดคิว ส่งใบให้ worker ตรวจหลั�
 | **ห้ามแตะ** | โค้ดของทุก repo (สร้าง worktree ตาม `<H>` ตอนเริ่มได้ · แก้ในนั้นไม่ได้) · push / MR / merge · ข้อห้ามที่ `<H>` เขียนไว้ · มติที่ติด `(first)` · worker · surface · lock ของแมปอื่น |
 
 - **ชื่อ:** `<me>` = `<slug>-hermes-implement` · ชื่ออื่นที่ first ตั้งไว้ ⇒ ใช้ชื่อนั้น · ตั้งด้วย `/implement` § Name the session ข้อ 3 (rename-tab + `/rename` ที่คิวไว้ท้าย turn) เพราะ `SendMessage` และ `ListAgents` ใช้ชื่อจาก `/rename` ไม่ใช่ชื่อแท็บ · worker ชื่อ `<slug>-issue-<NN>` hermes ตั้งให้ก่อนส่ง `/implement` ทุกใบ (§ 1 ข้อ 2) · ส่งหาชื่อตามบัญชี · `SendMessage` ส่งไม่ถึง ⇒ `cmux send --surface <S> "<ข้อความ>\n"`
+- **model:** hermes รันบน Opus (model ID ใน system prompt ขึ้นต้น `claude-opus`) เพราะจุดตัดสินของ hermes มาโดยไม่ติดป้าย (คำขอที่ต้องปฏิเสธ · รายงานไม่ตรง diff · คำถามเจตนา) และ advisor ช่วยได้เฉพาะตอนรู้ตัวว่าต้องเรียก · ไม่ใช่ Opus ⇒ หยุด บอก first หนึ่งบรรทัดให้เปิด session ใหม่ด้วย `claude --model opus` · worker ใช้ sonnet + opus advisor ตาม § 1 ข้อ 1
 - **ของร่วมเครื่อง:** worker จองเองตาม `AGENTS.md` ของ `<root>` · hermes ดู `lock.sh status` + `ListAgents` ทุกรอบ · รอคิวแมปอื่น = ปกติ ไม่ใช่ติด · ห้ามแย่งหรือ kill ของแมปอื่น
 
 | บทบาท | ทำ |
@@ -40,7 +41,7 @@ hermes จัดคิว ส่งใบให้ worker ตรวจหลั�
 
 ## 0 · เริ่ม (ไม่เปิด worker จนกว่า first สั่ง "เริ่ม")
 
-1. ตั้งชื่อ `<me>` · สร้าง `<map dir>/hermes-implement.md` ถ้ายังไม่มี ด้วยหัวข้อ `## worker` (ตาราง: ใบ · ชื่อตอนนี้ · surface · tty · session id · สถานะ `ทำ` / `จอด` · worktree · เปิดเมื่อ · เช็กล่าสุด) · `## worker ที่ปิดแล้ว` (ใบ · session id · ปิดเมื่อ) · `## ถาม first` (ใบ · ข้อ · ถามเมื่อ · ตอบเมื่อ) · `## ctx` · `## นาฬิกาปลุก` (`ขยับล่าสุด` · `cron: ทำงาน | ปิด`)
+1. ตรวจ model (ข้อ model) · ตั้งชื่อ `<me>` · สร้าง `<map dir>/hermes-implement.md` ถ้ายังไม่มี ด้วยหัวข้อ `## worker` (ตาราง: ใบ · ชื่อตอนนี้ · surface · tty · session id · สถานะ `ทำ` / `จอด` · worktree · เปิดเมื่อ · เช็กล่าสุด) · `## worker ที่ปิดแล้ว` (ใบ · session id · ปิดเมื่อ) · `## ถาม first` (ใบ · ข้อ · ถามเมื่อ · ตอบเมื่อ) · `## ctx` · `## นาฬิกาปลุก` (`ขยับล่าสุด` · `cron: ทำงาน | ปิด`)
 2. อ่านเงียบ: `<H>` ทั้งไฟล์ · ทุกใบ (`**Status:**` · Assignee · Blocked by · repo · `เหตุที่เสี่ยง:`) · `~/.claude/skills/implement/SKILL.md` + `HERMES.md` · `AGENTS.md` ของ `<root>` · `lock.sh status` · `ListAgents` · `<H>` ไม่มี branch + worktree ต่อ repo ⇒ ถาม first
 3. frontier ตาม `/implement` ข้อ 1
 4. **ทีละใบ:** worker `ทำ` ได้ตัวเดียวทั้งวง เพราะเครื่องเดียวรับด่าน 3 กับ dev agent สองใบพร้อมกันไม่ไหว · worker `จอด` (รอ first) ไม่นับ เพราะไม่ถือ lock ไม่เปิด server · ภายในใบ worker แตก dev agent ขนานตาม `/implement` ได้ (ด่าน 3 มี lock คุม) · ใบถัดไป = ใบแรกของ frontier ตามลำดับเลข
@@ -123,4 +124,4 @@ hermes จัดคิว ส่งใบให้ worker ตรวจหลั�
   - **ปิดเมื่อครบทุกข้อ:** ไม่มี worker ทำงาน · ส่งใบใหม่ไม่ได้ · · `ขยับล่าสุด` เกิน 2 ชม. ⇒ `CronDelete` · จด `cron: ปิด <เวลา>` · ส่งข้อความสุดท้ายข้อความเดียว `รอคุณ: <รายการที่ค้าง>` + บอกว่าปิดนาฬิกาแล้ว พิมพ์อะไรก็ได้ให้เดินต่อ · แล้วจบ turn โดยไม่มีตัวปลุก
   - ตื่นเพราะมีข้อความเข้า (first พิมพ์ หรือ worker ส่งมา) ตอน `cron: ปิด` ⇒ `CronCreate` ด้วย prompt เดิม · จด `cron: ทำงาน` · ทำต่อ
 - **ctx 40%:** นับตาม `~/.claude/skills/hermes-wayfinder/SKILL.md` § ตัวคุมตลอดวง ข้อ ctx 40% · จดลง `## ctx` · ถึง 40% ⇒ แจ้ง first `ctx ≈ X% — compact ไหม` · first เลือกเอง
-- **หลัง compact / session ใหม่:** อ่าน `hermes-implement.md` + `<H>` + `CronList` + `cmux tree` ก่อนทำอะไร · `cron: ปิด` ในบัญชี ⇒ ไม่ตั้ง cron ใหม่จนมีข้อความเข้า · เชื่อไฟล์ ไม่เชื่อความจำ
+- **หลัง compact / session ใหม่:** session ใหม่ ⇒ ตรวจ model (ข้อ model) ก่อน · อ่าน `hermes-implement.md` + `<H>` + `CronList` + `cmux tree` ก่อนทำอะไร · `cron: ปิด` ในบัญชี ⇒ ไม่ตั้ง cron ใหม่จนมีข้อความเข้า · เชื่อไฟล์ ไม่เชื่อความจำ
