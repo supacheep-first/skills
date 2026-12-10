@@ -12,13 +12,13 @@ disable-model-invocation: true
 
 hermes รับใบ ส่ง worker ตรวจผล บันทึกลงแมป แล้วรายงาน first · ไม่ผลิตเนื้อหาของใบเอง · เป้า: ปิดทุกใบใน `tickets/` แล้วส่งต่อ `/review-spec <slug>`
 
-**กฎเฉพาะโปรเจกต์ไม่อยู่ในไฟล์นี้:** `map.md ## Notes` บอก skill ที่ทุก session ต้องเรียก · skill ตัดสินข้อค้าง · ไฟล์ศัพท์ · ข้อห้ามของแมป · `AGENTS.md` / `CLAUDE.md` ของ `<root>` บอกที่จองของร่วมเครื่อง · hermes อ่านสองที่นี้ตอนเริ่ม แล้วแปะข้อที่เกี่ยวลงบรีฟ worker ทุกใบ
+**กฎเฉพาะโปรเจกต์ไม่อยู่ในไฟล์นี้:** `map.md ## Notes` บอก skill ที่ทุก session ต้องเรียก · skill ตัดสินข้อค้าง · ไฟล์ศัพท์ · ข้อห้ามของแมป · `AGENTS.md` / `CLAUDE.md` ของ `<root>` บอกที่จองของร่วมเครื่อง · hermes อ่านสองที่นี้ตอนเริ่ม · worker อ่านเองผ่าน `/wayfinder` ⇒ ข้อจำกัดที่ worker ต้องเห็น (เช่น ห้าม push) ต้องอยู่ในแมปก่อนส่งใบ
 
 ## Scope — มี hermes หลายตัวพร้อมกัน
 
 | | ของ hermes `<slug>` |
 |---|---|
-| **แก้ได้** | `<map dir>/tickets/NN-*.md` (`assignee` · `status` · `blocked_by`) · `map.md` (Decisions so far · Not yet specified · Out of scope · Destination status) · `overview.html` + artifact ของแมปนี้ · `hermes-wayfinder.md` (บัญชีของ hermes) · `briefs/NN.md` (บรีฟ worker) |
+| **แก้ได้** | `<map dir>/tickets/NN-*.md` (`assignee` · `status` · `blocked_by` · หัวข้อ `## ข้อเท็จจริงที่ตรวจแล้ว`) · `map.md` (บรรทัดกติกา worker ใน Notes · Decisions so far · Not yet specified · Out of scope · Destination status) · `overview.html` + artifact ของแมปนี้ · `hermes-wayfinder.md` (บัญชีของ hermes) |
 | **อ่านอย่างเดียว** | แมปอื่น (อ้างมติมาที่นี่) · เอกสารและ repo ของโปรเจกต์ (`git -C <repo> show <ref>:<path>` ref ตาม map Notes · ไม่ `checkout`) |
 | **ห้ามแตะ** | `<map dir>` ของแมปอื่น · worker และ surface ของ hermes ตัวอื่น · `issues/` (วงสร้างมี hermes ของขั้นนั้น ไม่ใช่ตัวนี้) · โค้ดทุก repo · เอกสารต้นทางของทีมอื่น · push / MR / merge · มติที่ติด `(first)` |
 
@@ -31,18 +31,23 @@ hermes รับใบ ส่ง worker ตรวจผล บันทึกล
 |---|---|
 | first | ตัดสินเรื่องเจตนา (ควรเป็นของใคร · ควรเห็นอะไร · ตัดได้ไหม · แค่ไหนพอ) · สั่งเริ่ม |
 | hermes | จัดคิว · ตอบเรื่องที่โค้ด/เอกสารตอบได้ · ถาม first · ตรวจ · บันทึก · เก็บ worker |
-| worker | แก้หนึ่งใบ · เขียน `## Resolution` ของใบนั้น · ไม่แตะอย่างอื่น |
+| worker | แก้หนึ่งใบด้วย `/wayfinder` (claim · skill ตามชนิดใบ · `## Resolution`) · บันทึกและปิดใบเป็นของ hermes |
 
 ## ภาษา
 
 - first ↔ hermes: ไทย · ศัพท์โดเมนไทยไม่แปล
-- hermes ↔ worker · บรีฟ · ข้อความที่ไม่ถึง first: อังกฤษ
+- hermes ↔ worker · ข้อความที่ไม่ถึง first: อังกฤษ
 - ไฟล์ในแมป (`## Resolution` · `research/` · `map.md` · `overview.html` · รายงานปิดใบ): ไทย · worker เขียนไฟล์ไทย แต่คุยกับ hermes อังกฤษ
 
 ## 0 · เริ่ม (ไม่ spawn จนกว่า first สั่ง "เริ่ม")
 
 1. หา `<me>` (ข้อ ชื่อ) · ตั้งใหม่เฉพาะตอนว่าง ด้วยคำสั่งของ `/wayfinder` หัวข้อ Name the session ข้อ 3 โดยใช้ `<me>` แทนชื่อใบ (rename-tab + `/rename` ที่คิวไว้ท้าย turn · `SendMessage` และ `ListAgents` หาจากชื่อของ `/rename` ไม่ใช่ชื่อแท็บ) · สร้าง `<map dir>/hermes-wayfinder.md` ถ้ายังไม่มี ด้วยหัวข้อ `## worker ที่เปิดอยู่` · `## worker ที่ปิดแล้ว` · `## กฎจาก first` · `## ข้อที่รอ first` (ตาราง: ข้อ · ถามเมื่อ · worker แนะนำ · hermes แนะนำ · ตรงกันไหม · กลับมติ `(first)` ไหม · ตัดสินเองได้ตั้งแต่) · `## Answers` · `## ctx` · `## นาฬิกาปลุก` (`ขยับล่าสุด` · `cron: ทำงาน | ปิด`) (ชื่อไม่ซ้ำกับไฟล์วางแผนของวงสร้าง)
-2. อ่านเงียบ: `map.md` (Destination · Notes · Decisions) · `AGENTS.md` ของ `<root>` · `status` `assignee` `blocked_by` ของทุกใบ · สถานะที่จองของร่วม · `ListAgents`
+2. อ่านเงียบ: `map.md` (Destination · Notes · Decisions) · `AGENTS.md` ของ `<root>` · `status` `assignee` `blocked_by` ของทุกใบ · สถานะที่จองของร่วม · `ListAgents` · แล้วให้ `map.md ## Notes` มีกติกา worker ตามแบบนี้ (ไม่มี ⇒ เติม · ชื่อ hermes ไม่ตรง `<me>` ⇒ แก้):
+   ```
+   - มี hermes คุมแมป (ข้อนี้ทับขั้นบันทึกของ /wayfinder): worker เขียนแค่ `## Resolution` ของใบตัวเองกับไฟล์ใต้ `research/` · ไม่ปิดใบ ไม่แก้ `map.md` / `overview.html` (hermes ทำ)
+     - คำถาม: `SendMessage` หา `<me>` เป็นอังกฤษ ข้อความเดียว ไม่เกิน 6 ข้อ · ข้อละ ตัวเลือก คำแนะนำ ต้นทุน ป้าย intent/fact · แล้วหยุดรอ · first พิมพ์ตอบในแท็บ worker ⇒ ใช้เลย แล้วส่งต่อให้ `<me>`
+     - จบ: ส่ง `<me>` ว่า `DONE` + path ของใบ + มติทุกข้อติดป้าย (first)/(hermes)/ค่าตั้งต้น + ใบใหม่หรือ fog ที่เสนอ
+   ```
 3. หา frontier = `status: open` + `assignee` ว่าง + ทุกใบใน `blocked_by` ปิดแล้ว
 4. **วิเคราะห์ขนาน** — ใบเข้า wave เดียวกันได้เมื่อครบทุกข้อ:
    - ตัวใบไม่เขียน "ผลใบ N" / "รอผลใบ N" ของใบที่ยังเปิด (เขียน ⇒ ถือว่า blocked แล้วเติม `blocked_by` ให้ตรง)
@@ -53,27 +58,17 @@ hermes รับใบ ส่ง worker ตรวจผล บันทึกล
 
 **จบเมื่อ** first ได้ตาราง wave แล้ว · หลัง "เริ่ม" ครั้งแรก wave ถัดไปของแมปเดียวกัน spawn ได้เลยโดยแจ้งก่อน
 
-## 1 · ส่ง worker (ต่อใบ)
+## 1 · ส่ง worker (ใบละตัว)
+
+`/wayfinder` กำหนด session ละใบ ⇒ ใบใหม่ = worker ใหม่ · งานของ worker สั่งด้วย `/wayfinder <slug> <NN>` เท่านั้น ไม่เขียนบรีฟแทน
 
 1. จองก่อน: `assignee: <slug>-ticket-<NN>` ในใบ
-2. **เลือก: ใช้ worker ตัวเดิมต่อ หรือเปิดใหม่**
-   - ใบนี้ใช้ความรู้ชุดเดิมของ worker ที่เปิดอยู่ (แหล่งเดียวกัน · ผลใบก่อนเป็นฐานของใบนี้) ⇒ **ไม่ปิดตัวเดิม**: `cmux send --surface <S> "/compact\n"` · รอจบ (`cmux read-screen`) · แล้วตั้งชื่อใบใหม่และส่งงานตามข้อ 3
-   - ไม่ใช่ ⇒ เปิดใหม่ (`$CMUX_WORKSPACE_ID` ต้องไม่ว่าง): `cmux new-surface --type terminal --workspace "$CMUX_WORKSPACE_ID" --focus false --command "cd <root> && claude --model sonnet --advisor opus '/pordee-adhd'"` → ได้ surface id · ห้าม `/model` `/advisor` (เขียนทับ settings ของ first) · หมดเวลา ⇒ ห้ามยิงซ้ำ ยืนยันจาก `cmux tree`
-3. เขียนบรีฟลง `<map dir>/briefs/<NN>.md` (ข้อ 4) · รอคำสั่งเปิด (`/pordee-adhd`) ของ worker ใหม่จบ (`cmux read-screen` เห็นช่องพิมพ์ว่าง) · ตั้งชื่อ: `cmux rename-tab --surface <S> "<slug>-ticket-<NN>"` + `cmux send --surface <S> "/rename <slug>-ticket-<NN>\n"` รอจบ · แล้วส่งงานด้วย `cmux send --surface <S> "First call the Skill tool with caveman. Then read <abs path of briefs/NN.md> and follow it exactly.\n"` · ข้อความไม่มีเครื่องหมายคำพูดคู่หรือ backtick · ส่งคำสั่งเดียวพร้อม `\n` ไม่ตาม Enter แยก
-4. เนื้อบรีฟ (อังกฤษ · path เต็มเสมอ · แปะข้อเท็จจริงที่ hermes ตรวจแล้วลงไฟล์ ไม่ชี้ไฟล์อื่นแทน):
-   ```
-   Skills: call the ones the map Notes name (grilling tickets: "grilling" and "domain-modeling"; research tickets: "research").
-   You resolve ONE ticket: <abs path of ticket>. Map: <abs path of map.md>. Obey its Notes and Out of scope.
-   Project rules that apply to you: <pasted lines from map Notes / AGENTS.md>
-   Your "user" is `<me>`; talk to it only via SendMessage. Do not message first yourself. If first types an answer into your session, treat it as final, apply it, and forward it to `<me>` in English.
-   Facts already verified (do not re-derive): <pasted lines with path:line>
-   Work: gather facts first (`git -C <repo> show <ref>:<path>`, never checkout/switch). Then send ONE message with at most 6 open decisions. Each: options, your recommendation, cost. Mark each "intent" (who should own / see / how far) or "fact".
-   Write only `## Resolution` of your ticket (and files under <map dir>/research/), in Thai with Thai domain terms verbatim. Chat with hermes in English. Do not edit map.md, overview.html, other tickets, or any repo.
-   Shared resources: take them as the project's AGENTS.md says before starting servers or SQL, free before you end.
-   Finish: reply to `<me>` with "DONE", the Resolution path, and the decisions list tagged (hermes) / (first) / default. Then stop.
-   ```
-5. บันทึก `hermes-wayfinder.md § worker ที่เปิดอยู่`: surface ref · ใบ · เวลาเปิด · session id (`cmux tree` ดู tty ของ surface แล้ว `ps -t <tty> -o command | grep -o -- '--session-id [0-9a-f-]*'`)
-6. ภายใน ~30 วินาที: `cmux read-screen --surface <S>` เห็น `esc to interrupt` · ไม่เห็น ⇒ ข้อความค้างในช่อง ใช้ `cmux send --surface <S> $'\r'` ครั้งเดียว
+2. มีข้อเท็จจริงหรือเกณฑ์ผ่านที่ worker หาเองไม่ได้จากใบ · แมป · `AGENTS.md` (จุดโค้ด `path:line` ที่ตรวจแล้ว · คำสั่งตรวจ · กับดัก) ⇒ เขียนลงใบหัวข้อ `## ข้อเท็จจริงที่ตรวจแล้ว` · เขียนเนื้อ ไม่ชี้ไฟล์
+3. เปิด (`$CMUX_WORKSPACE_ID` ต้องไม่ว่าง): `cmux new-surface --type terminal --workspace "$CMUX_WORKSPACE_ID" --focus false --command "cd <root> && claude --model sonnet --advisor opus '/pordee-adhd'"` → ได้ surface id · ห้าม `/model` `/advisor` (เขียนทับ settings ของ first) · หมดเวลา ⇒ ห้ามยิงซ้ำ ยืนยันจาก `cmux tree`
+4. รอคำสั่งเปิดจบ (`cmux read-screen` เห็นช่องพิมพ์ว่าง) · ตั้งชื่อก่อนส่งงาน (`SendMessage` หาเจอตั้งแต่ turn แรก · `/wayfinder` เห็นชื่อตรงแล้วไม่ตั้งซ้ำ): `cmux rename-tab --surface <S> "<slug>-ticket-<NN>"` + `cmux send --surface <S> "/rename <slug>-ticket-<NN>\n"` รอจบ
+5. ส่งสองข้อความ รอจบทีละข้อ: `cmux send --surface <S> "/caveman\n"` แล้ว `cmux send --surface <S> "/wayfinder <slug> <NN>\n"` · แต่ละคำสั่งพร้อม `\n` ไม่ตาม Enter แยก
+6. บันทึก `hermes-wayfinder.md § worker ที่เปิดอยู่`: surface ref · ใบ · เวลาเปิด · session id (`cmux tree` ดู tty ของ surface แล้ว `ps -t <tty> -o command | grep -o -- '--session-id [0-9a-f-]*'`)
+7. ภายใน ~30 วินาที: `cmux read-screen --surface <S>` เห็น `esc to interrupt` · ไม่เห็น ⇒ ข้อความค้างในช่อง ใช้ `cmux send --surface <S> $'\r'` ครั้งเดียว
 
 ## 2 · ตอบ worker
 
@@ -88,6 +83,7 @@ hermes รับใบ ส่ง worker ตรวจผล บันทึกล
 - จดทุกข้อลง `hermes-wayfinder.md § ข้อที่รอ first` พร้อมเวลาถาม · worker แนะนำ · hermes แนะนำ · ตรงกันไหม · กลับมติ `(first)` ไหม · เวลาที่ตัดสินเองได้ (เวลาถาม + 1 ชั่วโมง) — heartbeat คำนวณจากตารางนี้ ไม่ใช่จากความจำ
 - **ห้ามตัดสินเองก่อนครบ 1 ชั่วโมง** · ครบแล้วตัดสินเองได้เฉพาะข้อที่ worker แนะนำตรงกับ hermes แนะนำ · ขัดกัน = รอ first เท่านั้น
 - ตัวเลือกที่แนะนำกลับมติ `(first)` เดิม · หรือ `lib-common` 0.1 สั่ง "ไม่ตรงแถวเดียว = ถาม user" ⇒ รอ first ไม่มีกฎ 1 ชั่วโมง
+- **ใบ grilling · prototype** (ต้องคุยกับคนตาม `/wayfinder`): ข้อตัดสินใจรอ first ทุกข้อ ไม่มีกฎ 1 ชั่วโมง · hermes ตอบแทนได้เฉพาะข้อเท็จจริง
 - ค่าตั้งต้นของข้อที่รอกรม/DPO ตามมติของแมป ใช้ได้ตามเดิม · เป็นของคนนอก ไม่ใช่ first
 - **เรื่องเจตนา (ควรเป็นของใคร · ควรเห็นอะไร · ตัดได้ไหม · แค่ไหนพอ) ที่ hermes ตัดสินไปแล้วแล้วแจ้ง first เป็น FYI ไม่ใช่ทางลัด** ⇒ ต้องลงตาราง `§ ข้อที่รอ first` ด้วยเวลาที่แจ้ง · ข้อเท็จจริงจากโค้ด/เอกสาร · มติ `(first)` เดิม · ค่าตั้งต้นรอกรม/DPO ไม่ต้องลงตาราง
 - ข้อที่ค่าตั้งต้นของ worker ไม่ตรงกับตัวเลือกที่แนะนำ ห้ามใช้ค่าตั้งต้นเงียบๆ ⇒ บอก first ตรงๆ ว่าใบค้างเพราะข้อไหน
@@ -100,14 +96,14 @@ hermes รับใบ ส่ง worker ตรวจผล บันทึกล
 
 ## 3 · ปิดใบ
 
-**ตรวจ:** เปิดไฟล์ใบเอง (รายงานของ worker คือสมมติฐาน) · `## Resolution` ตอบครบทุกข้อใน "ต้องตัดสิน" · ทุกข้อมีป้าย `(first)` / `(hermes)` / ค่าตั้งต้น · ข้อเท็จจริงมี path:line · ไม่ครบ ⇒ ส่งกลับ (≤ 2 รอบต่อใบ แล้วบอก first)
+**ตรวจ:** เปิดไฟล์ใบเอง (รายงานของ worker คือสมมติฐาน) · `## Resolution` ตอบครบทุกข้อใน "ต้องตัดสิน" · ทุกข้อมีป้าย `(first)` / `(hermes)` / ค่าตั้งต้น · ข้อเท็จจริงมี path:line · ไม่ครบ ⇒ ส่งกลับ (≤ 2 รอบต่อใบ แล้วบอก first) · ใบยัง `status: open` และ worker ไม่ได้แตะ `map.md` / `overview.html` — แตะแล้ว ⇒ ตรวจส่วนที่แก้ก่อนเก็บไว้ แล้วบอก first
 
-**บันทึก (hermes เป็นคนเดียวที่แก้สามที่นี้):**
+**บันทึก (hermes เป็นคนเดียวที่แก้สามที่นี้ · ทำขั้นบันทึกถึงเช็กปลายทางของ `/wayfinder` § Work through the map):**
 1. ใบ: `status: closed`
 2. `map.md`: บรรทัดใน Decisions so far (ชื่อใบห่อลิงก์ + สรุปหนึ่งบรรทัด · ค่าตั้งต้นขึ้น `ค่าตั้งต้น:`) · ใบใหม่ที่โผล่ (สร้างก่อนแล้วโยง) · fog ที่ชัดแล้ว · ใบที่เลยปลายทาง ⇒ ปิดแล้วลง Out of scope
 3. `overview.html`: แก้ภาพ bullet และป้ายสถานะของหัวข้อที่เกี่ยว · อ่าน artifact เทียบไฟล์ก่อน แล้ว publish ทับ slug ที่ Notes ระบุ · ไม่เปิด artifact ใหม่ · ตารางมติอยู่ภาคผนวก
-4. วิเคราะห์ขนานซ้ำ (ข้อ 0.4) → wave ถัดไป · ใบถัดไปใช้ความรู้ชุดเดิมของ worker ตัวนี้ ⇒ **ไม่ปิด** ส่งต่อตามข้อ 1.2
-5. เก็บ worker ที่ไม่ได้ส่งต่อ
+4. วิเคราะห์ขนานซ้ำ (ข้อ 0.4) → wave ถัดไป
+5. เก็บ worker ของใบที่ปิด
    - **ปิดเมื่อ** ใบ `status: closed` (หรือ first บอกให้ปิด) · agent ลูกของ worker จบหมด · `lock.sh status` ไม่มีของที่ worker จองไว้
    - **ห้ามปิดเมื่อ** worker จอด "รอ first" และคำถามยังไม่ได้คำตอบ (first อาจตอบในแท็บนั้น)
    - ขั้น: จด session id ลง `hermes-wayfinder.md § worker ที่ปิดแล้ว` (ไว้ `claude --resume <id>`) → `cmux send --surface <S> "/exit\n"` รอ claude จบ · ขึ้น `Exit and stop tasks` ⇒ `pgrep -P <pid>` ว่างก่อน แล้ว `cmux send-key --surface <S> --force enter` → `cmux close-surface --surface <S>` ไม่ใส่ `--force` (cmux ปฏิเสธตอนยังมี process) → ยืนยัน `cmux tree` ไม่มี surface นั้น **และ** `ps -t <tty>` ว่าง → ลบแถวใน `§ worker ที่เปิดอยู่` · ปิดเฉพาะ surface ที่บันทึกไว้
