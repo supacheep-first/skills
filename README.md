@@ -84,7 +84,8 @@ for name in ponytail pordee pordee-adhd trim-context show-me \
             implement tdd fix-bug diagnosing-bugs code-review resolving-merge-conflicts open-pr commit-message \
             to-tickets to-spec wayfinder domain-modeling codebase-design improve-codebase-architecture prototype \
             grill-me grilling grill-with-docs research handoff writing-for-agents \
-            diagram-design last30days wait-what; do
+            diagram-design last30days wait-what \
+            hermes-wayfinder hermes-implement review-spec small-feature; do
   ln -s ~/.local/share/skills/$name ~/.claude/skills/$name
 done
 ln -s ~/.local/share/skills/commands ~/.claude/commands   # ถ้ามี ~/.claude/commands อยู่แล้ว ย้ายออกก่อน ไม่งั้น link จะไปซ้อนข้างใน
