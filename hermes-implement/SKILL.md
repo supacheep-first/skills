@@ -46,7 +46,8 @@ hermes จัดคิว ส่งใบให้ worker ตรวจหลั�
 3. frontier ตาม `/implement` ข้อ 1
 4. **ทีละใบ:** worker `ทำ` ได้ตัวเดียวทั้งวง เพราะเครื่องเดียวรับด่าน 3 กับ dev agent สองใบพร้อมกันไม่ไหว · worker `จอด` (รอ first) ไม่นับ เพราะไม่ถือ lock ไม่เปิด server · ภายในใบ worker แตก dev agent ขนานตาม `/implement` ได้ (ด่าน 3 มี lock คุม) · ใบถัดไป = ใบแรกของ frontier ตามลำดับเลข
 5. `CronCreate` heartbeat ทุก 30 นาที prompt: `hermes-implement <slug>: อ่าน <map dir>/hermes-implement.md แล้วทำ § ตัวคุมตลอดวง ข้อ heartbeat และข้อ พักนาฬิกาปลุก ของ ~/.claude/skills/hermes-implement/SKILL.md · วงจบ ⇒ CronDelete งานนี้`
-6. รายงาน first ขึ้นต้น `รอคุณ: สั่งเริ่ม` · **หยิบใบ <เลข> · <ชื่อ>** + frontier ทั้งหมด + ctx
+6. **prototype ก่อนเริ่ม** (`~/.claude/PIPELINE.md` § วงสร้าง): แมปไม่มีแบบจอให้ first ดู และ map Notes หรือ `<H>` ยังไม่มีลิงก์ prototype ⇒ แตก agent `general-purpose` (`model: "sonnet"`) ทำ artifact ส่วนตัวใหม่ตามข้อนั้น · บรีฟแปะ: path เต็มของ spec + เลขบรรทัดของหัวข้อที่ต้องอ่าน · ตารางเส้น → ใบ · กติกาไฟล์/ข้อผิดพลาดที่ spec กำหนด · ธีม `butter|green` · ห้ามแตะ repo และ artifact ของแมป · ได้ลิงก์แล้วจดลงบรรทัดบนของ `<H>` (`prototype: <url>`) · รายงานข้อ 7 ได้ระหว่างทำ แล้วส่งลิงก์ตามไปเมื่อเสร็จ · first สั่งเริ่มเมื่อเห็นแล้ว
+7. รายงาน first ขึ้นต้น `รอคุณ: สั่งเริ่ม` · **หยิบใบ <เลข> · <ชื่อ>** + frontier ทั้งหมด + ctx + ลิงก์ prototype (หรือบอกว่ากำลังทำ)
 
 **first สั่ง "เริ่ม"** ⇒ เขียน `**โหมด:** hermes <me>` เป็นบรรทัดแรกใต้หัวเรื่องของ `<H>` · เพิ่ม `## รอ first` (ตาราง Ticket · Waits on · Continue with) กับ `## Env left running` (ตาราง What · PID · Port) ถ้ายังไม่มี · สร้าง worktree ที่ `<H>` เขียนแต่ยังไม่มี · แล้วเข้า § 1 · ใบถัดไปส่งได้เลยโดยแจ้งก่อน
 
