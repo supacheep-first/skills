@@ -83,16 +83,24 @@ The answer isn't part of the body; it's recorded on resolution (see [Work throug
 
 ### The overview
 
-`overview.html` is the map drawn as a picture, for a reader who never saw the chat. It sits in the map's dir (on a remote tracker, linked from **Notes**), so the slug is picked at its first draw. The first draw comes from the goal and a look at the code; every later one from the tickets and Decisions-so-far. It holds nothing of its own: a decision still lives only in its ticket. Build it through the `artifact-design` skill, in this layout:
+`overview.html` is the map drawn as a picture, for a reader who never saw the chat. It sits in the map's dir (on a remote tracker, linked from **Notes**), so the slug is picked at its first draw. The first draw comes from the goal and a look at the code; every later one from the tickets and Decisions-so-far. It holds nothing of its own: a decision still lives only in its ticket. Build it through the `artifact-design` skill, in the layout below.
+
+**Write it in Thai STE100** (ASD-STE100 adapted to Thai), every word a reader sees, SVG labels included: read [`THAI-STE100.md`](THAI-STE100.md) before the first draw and before every redraw, whichever session makes it. The page carries the rule to its next editor: keep this comment right after `<title>`, and add it to a page that lacks it.
+
+```html
+<!-- ภาษา: ASD-STE100 ฉบับไทย · อ่าน ~/.claude/skills/wayfinder/THAI-STE100.md ก่อนแก้ข้อความในหน้านี้ -->
+```
+
+The layout:
 
 1. **Top:** one sentence on what the page explains · a three-state status key (decided · deciding · undecided) · a terms-used box, one term per line.
 2. **Now vs destination**, the first section: a who-calls-whom architecture picture, now on the left with ✕ on each present problem, the destination on the right with ✓. Under it, the database tables the work touches, split into **add · change · read**. The database leads because its expected pain is the highest. The project's `AGENTS.md` names where table and column names come from; when nothing is touched, say so.
-3. **One topic per section:** one SVG of the mechanism · 3–5 plain-language bullets · a row of status chips, each naming a ticket with its number. Letters on the picture match the bullets under it.
+3. **One topic per section:** one SVG of the mechanism · 3–5 bullets · a row of status chips, each naming a ticket with its number. Letters on the picture match the bullets under it.
 4. **Undecided parts** stay in the same picture, drawn with a dashed outline.
 5. **What we need from others:** a table of what · from whom · what happens without it.
 6. **Appendix:** the decisions table, the facts surveyed, and what's out of scope, inside `<details>` at the end of the page.
 
-**Redraw whenever the map changes** (a decision, a default, new tickets), never once at the end: change the picture, bullets and chips of the section the change touches, or add a section of the same shape for a new topic. The page stays a picture; a table growing in its body turns it into minutes.
+**Redraw whenever the map changes** (a decision, a default, new tickets), never once at the end: change the picture, bullets and chips of the section the change touches, in Thai STE100, or add a section of the same shape for a new topic. The page stays a picture; a table growing in its body turns it into minutes.
 
 ## Ticket Types
 
