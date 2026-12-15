@@ -94,7 +94,7 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
-**Autopilot runs only when the user says so.** The user says the loop will run on autopilot (unattended, nobody answering mid-loop) → follow [AUTOPILOT.md](AUTOPILOT.md): settle its checklist with the user before publishing, then write `**โหมด:** autopilot` and its sections into `HOW-TO-WORK.md`. The user says nothing → write neither: no mode line means normal mode.
+**Autopilot runs only when the user says so.** The user says the loop will run on autopilot (unattended, nobody answering mid-loop) → follow [AUTOPILOT.md](AUTOPILOT.md): settle its checklist with the user before publishing, then write `**โหมด:** autopilot` and its sections into `HOW-TO-WORK.md`. The user says nothing → write neither: no mode line means normal mode. The user says a hermes runs the loop (`/hermes-implement`) → write no mode line and no hermes or worker sections: hermes writes its own mode line when the loop starts, and `implement/HERMES.md` holds the worker's side. It needs a branch and a worktree per repo in `HOW-TO-WORK.md`, plus what hermes may decide in place of the user, if more than the facts the docs answer.
 
 Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
