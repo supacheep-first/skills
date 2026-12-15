@@ -85,10 +85,10 @@ The answer isn't part of the body; it's recorded on resolution (see [Work throug
 
 `overview.html` is the map drawn as a picture, for a reader who never saw the chat. It sits in the map's dir (on a remote tracker, linked from **Notes**), so the slug is picked at its first draw. The first draw comes from the goal and a look at the code; every later one from the tickets and Decisions-so-far. It holds nothing of its own: a decision still lives only in its ticket. Build it through the `artifact-design` skill, in the layout below.
 
-**Write it in Thai STE100** (ASD-STE100 adapted to Thai), every word a reader sees, SVG labels included: read [`THAI-STE100.md`](THAI-STE100.md) before the first draw and before every redraw, whichever session makes it. The page carries the rule to its next editor: keep this comment right after `<title>`, and add it to a page that lacks it.
+**Write it in Thai STE100** (ASD-STE100 adapted to Thai), every word a reader sees, SVG labels included: call the Skill tool with "thai-ste100" before the first draw and before every redraw, whichever session makes it. The page carries the rule to its next editor: keep this comment right after `<title>`, and add it to a page that lacks it.
 
 ```html
-<!-- ภาษา: ASD-STE100 ฉบับไทย · อ่าน ~/.claude/skills/wayfinder/THAI-STE100.md ก่อนแก้ข้อความในหน้านี้ -->
+<!-- ภาษา: ASD-STE100 ฉบับไทย · เรียก skill thai-ste100 ก่อนแก้ข้อความในหน้านี้ -->
 ```
 
 The layout:
